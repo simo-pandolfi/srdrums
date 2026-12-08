@@ -1,0 +1,34 @@
+# srdrums - DIY 1978 Drums, the PE 1978 drum machine as a plugin
+# Copyright (c) 2026 Simone Pandolfi
+# License not decided yet (02/D1): the repository is private.
+
+[workspace]
+resolver = "3"
+members = ["core", "plugin", "srui", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# egui 0.37 (nice-plug-egui 0.6) needs Rust 1.95; nice-plug 0.4.2 1.88.
+rust-version = "1.95"
+publish = false
+authors = ["Simone Pandolfi"]
+repository = "https://github.com/simo-pandolfi/srdrums"
+
+[workspace.dependencies]
+# The drum machine library, at an annotated tag (02/D1-A). Private repository:
+# see .cargo/config.toml.
+rs1978drums = { git = "https://github.com/simo-pandolfi/rs1978drums.git", tag = "v0.1.0" }
+# nice-plug pinned (02/D2-A; 0.2.3 → 0.4.2 on 2026-12-05, 02/D22). Without
+# default features: the core crate needs only Params, the plugin crate adds
+# editor, vst3 (and standalone) itself (02/D3bis-A, 02/D3-A).
+nice-plug = { version = "=0.4.2", default-features = false }
+nice-plug-egui = { version = "=0.6.0", default-features = false, features = ["opengl"] }
+egui = { version = "=0.37.0", features = ["default_fonts"] }
+nice-plug-xtask = "=0.1.1"
+toml = "1.2"
+# Oklch color recipes of srui (02/D24.1-B). 0.7.7, not srsynth's 0.7.6: palette
+# 0.7.6 does not compile with palette_derive 0.7.7, which Cargo picks for it
+# (02/D28); the colors are identical. The default features (named colors from
+# strings, approx) are not needed.
+palette = { version = "=0.7.7", default-features = false, features = ["std"] }

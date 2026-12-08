@@ -1,0 +1,186 @@
+// srdrums - DIY 1978 Drums
+// Copyright (c) 2026 Simone Pandolfi
+
+//! Parameters without a host: stable ids, defaults, flags, formatting, and
+//! values written through a `GuiContext` of our own (02/D3bis-A).
+
+use std::sync::Arc;
+
+use nice_plug::context::gui::{GuiContext, GuiContextInner};
+use nice_plug::prelude::*;
+use srdrums_core::engine::{Levels, TrimmerPositions};
+use srdrums_core::params::DrumsParams;
+
+/// The ids, in declaration order. Changing one breaks the saved projects.
+const IDS: [&str; 18] = [
+    "seq_on",
+    "group",
+    "rhythm",
+    "tempo",
+    "master",
+    "lvl_bd",
+    "lvl_cl",
+    "lvl_lb",
+    "lvl_cd",
+    "lvl_hb",
+    "lvl_noise",
+    "vr4_bd",
+    "vr4_cl",
+    "vr4_lb",
+    "vr4_cd",
+    "vr4_hb",
+    "vr8",
+    "vr9",
+];
+
+#[test]
+fn ids_are_stable() {
+    let params = DrumsParams::default();
+    let ids: Vec<String> = params
+        .param_map()
+        .into_iter()
+        .map(|(id, _, _)| id)
+        .collect();
+    assert_eq!(ids, IDS);
+}
+
+#[test]
+fn levels_and_sequencer_are_automatable_trimmers_and_tempo_are_not() {
+    let params = DrumsParams::default();
+    for (id, ptr, _) in params.param_map() {
+        let flags = unsafe { ptr.flags() };
+        let automatable = !flags.contains(ParamFlags::NON_AUTOMATABLE);
+        let expect = id == "master"
+            || id.starts_with("lvl_")
+            || ["seq_on", "group", "rhythm"].contains(&id.as_str());
+        assert_eq!(automatable, expect, "{id}");
+        // Only the tempo is hidden from the host (02/D20-A).
+        assert_eq!(flags.contains(ParamFlags::HIDDEN), id == "tempo", "{id}");
+    }
+}
+
+#[test]
+fn group_and_rhythm_show_names() {
+    let params = DrumsParams::default();
+    assert!(!params.seq_on.value());
+    assert_eq!(params.tempo.value(), 100.0);
+    assert_eq!(params.group.to_string(), "M252AA");
+    assert_eq!(params.rhythm.to_string(), "Waltz");
+    assert_eq!(
+        params.group.normalized_value_to_string(1.0 / 31.0, false),
+        "Classic"
+    );
+    assert_eq!(params.group.normalized_value_to_string(1.0, false), "—");
+    assert_eq!(
+        params.rhythm.normalized_value_to_string(14.0 / 63.0, false),
+        "Bossa Nova"
+    );
+    assert_eq!(
+        params.rhythm.normalized_value_to_string(15.0 / 63.0, false),
+        "—"
+    );
+
+    // The rhythm's text follows the group parameter.
+    let ctx = own_context();
+    let setter = ctx.param_setter();
+    setter.set_parameter(&params.group, 3);
+    assert_eq!(params.group.to_string(), "Test");
+    assert_eq!(params.rhythm.to_string(), "Test bd");
+}
+
+#[test]
+fn defaults() {
+    let params = DrumsParams::default();
+    assert_eq!(params.trimmer_positions(), TrimmerPositions::default());
+    let t = TrimmerPositions::default();
+    assert!((t.vr4[0] - 148e3 / 470e3).abs() < 1e-6, "{}", t.vr4[0]);
+    assert!((t.vr8 - 0.9).abs() < 1e-6, "{}", t.vr8);
+    assert!((t.vr9 - 80.0 / 220.0).abs() < 1e-6, "{}", t.vr9);
+    for p in [&params.master, &params.lvl_bd, &params.lvl_noise] {
+        assert_eq!(p.value(), 1.0);
+        assert_eq!(p.to_string(), "0.0 dB");
+    }
+}
+
+#[test]
+fn level_text() {
+    let params = DrumsParams::default();
+    let p = &params.lvl_bd;
+    assert_eq!(p.normalized_value_to_string(0.0, true), "-inf dB");
+    let top = p.normalized_value_to_string(1.0, true);
+    assert_eq!(top, "12.0 dB");
+    let n = p.string_to_normalized_value("-6").unwrap();
+    let g = p.preview_plain(n);
+    assert!((util::gain_to_db(g) + 6.0).abs() < 1e-3, "{g}");
+    assert_eq!(p.string_to_normalized_value("-inf"), Some(0.0));
+}
+
+/// Value → text → value → text gives the same text, for every parameter
+/// and 1001 normalized values (clap-validator `param-conversions`).
+#[test]
+fn text_reads_back_to_the_same_text() {
+    let params = DrumsParams::default();
+    for (id, ptr, _) in params.param_map() {
+        for i in 0..=1000 {
+            let x = i as f32 / 1000.0;
+            let a = unsafe { ptr.normalized_value_to_string(x, false) };
+            let y = unsafe { ptr.string_to_normalized_value(&a) }
+                .unwrap_or_else(|| panic!("{id}: {a:?} does not read back"));
+            let b = unsafe { ptr.normalized_value_to_string(y, false) };
+            assert_eq!(a, b, "{id}: {x} -> {a:?} -> {y} -> {b:?}");
+        }
+    }
+}
+
+/// A `GuiContext` of our own, as a TUI or a test container has (nice-plug
+/// 0.4: the container implements `GuiContextInner`, and `GuiContext` wraps it).
+struct OwnContext;
+impl GuiContextInner for OwnContext {
+    fn plugin_api(&self) -> PluginApi {
+        PluginApi::Standalone
+    }
+    unsafe fn raw_begin_set_parameter(&self, _p: ParamPtr) {}
+    unsafe fn raw_set_parameter_normalized(&self, p: ParamPtr, v: f32) {
+        unsafe {
+            p._internal_set_normalized_value(v);
+        }
+    }
+    unsafe fn raw_end_set_parameter(&self, _p: ParamPtr) {}
+    fn get_state(&self) -> PluginState {
+        unimplemented!()
+    }
+    fn set_state(&self, _s: PluginState) {}
+    fn request_restart(&self) {}
+}
+
+fn own_context() -> GuiContext {
+    GuiContext::new(Arc::new(OwnContext))
+}
+
+#[test]
+fn values_written_through_a_gui_context_reach_the_engine_side() {
+    let params = DrumsParams::default();
+    let ctx = own_context();
+    let setter = ctx.param_setter();
+    setter.begin_set_parameter(&params.vr4_bd);
+    setter.set_parameter(&params.vr4_bd, 0.25);
+    setter.end_set_parameter(&params.vr4_bd);
+    assert_eq!(params.trimmer_positions().vr4[0], 0.25);
+
+    // Levels: the smoother goes to the new value in 20 ms.
+    let fs = 48_000.0;
+    for (_, ptr, _) in params.param_map() {
+        unsafe { ptr._internal_update_smoother(fs, true) };
+    }
+    assert_eq!(params.next_levels(), Levels::UNITY);
+    setter.set_parameter(&params.master, 0.5);
+    for (_, ptr, _) in params.param_map() {
+        unsafe { ptr._internal_update_smoother(fs, false) };
+    }
+    let mut last = Levels::UNITY;
+    for _ in 0..(fs as usize / 50) {
+        last = params.next_levels();
+    }
+    assert!((last.master - 0.5).abs() < 1e-4, "{}", last.master);
+    assert_eq!(last.stems, [1.0; 6]);
+}

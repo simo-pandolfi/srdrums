@@ -1,0 +1,45 @@
+[package]
+name = "srdrums"
+description = "DIY 1978 Drums: the PE 1978 drum machine as a VST3/CLAP plugin and a standalone application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+# cdylib: the plugin (bundled by `cargo xtask bundle`); lib: used by the
+# standalone binary and by tests.
+crate-type = ["cdylib", "lib"]
+
+# Standalone application. Its name differs from the library, so that on
+# Windows the .exe and the .dll do not write the same .pdb, and so that
+# `cargo xtask bundle` makes only the plugin bundles. Build it with
+#   cargo build --release -p srdrums --features standalone --bin srdrums-app
+[[bin]]
+name = "srdrums-app"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+default = []
+# Enabled only for the standalone build: a build with this feature also
+# compiles the standalone dependencies (cpal, jack, midir, baseview) into the
+# library, so the plugin bundles are made without it.
+standalone = ["nice-plug/standalone"]
+
+[dependencies]
+srdrums-core = { path = "../core" }
+nice-plug = { workspace = true, features = ["editor", "vst3", "tracing-subscriber", "assert_process_allocs"] }
+nice-plug-egui.workspace = true
+# Editor widgets and theme (02/D24-A, D25-A).
+srui = { path = "../srui" }
+# Fonts for the editor text (nice-plug-egui does not enable them).
+egui.workspace = true
+
+[dev-dependencies]
+rs1978drums.workspace = true
+# The allocation guard of nice-plug's `assert_process_allocs`; `warn_debug`
+# counts violations instead of aborting (tests/no_alloc.rs).
+nice-assert-no-alloc = { version = "=1.0.0", features = ["warn_debug"] }

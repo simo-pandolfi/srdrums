@@ -1,0 +1,28 @@
+# DIY 1978 Drums — example of a rhythm override (one group per file).
+#
+# Copy it into the folder
+#   %APPDATA%\DIY 1978 Drums\rhythms\
+# with any name ending in .toml; files are read in name order when the plugin
+# (or the standalone) is activated. Errors go to the log (NICE_LOG): a file
+# with an error is skipped as a whole, the others still apply.
+#
+# Rules (02/D17-A):
+# - a group with the name of a built-in group (M252AA, Classic, Hard, Test)
+#   changes only what you write; another name makes a new group, after the
+#   built-in ones;
+# - in an existing rhythm, each instrument line you write replaces that line;
+#   "" silences the instrument; steps, if written, must stay the same;
+# - a new rhythm needs steps and is added at the end of its group;
+# - one character per step (a 16th note): x = hit, . = rest; spaces and | are
+#   ignored; instruments of pe78: bd sd hb lb cd lc sc mr cl;
+# - projects save the position of a rhythm in its group: add new rhythms at
+#   the end, never in the middle.
+
+group = "M252AA"
+machine = "pe78"
+
+# Bossa Nova without maracas, and a busier claves line.
+[[rhythm]]
+name = "Bossa Nova"
+mr = ""
+cl = "x..x..x.|..x.x...|x..x..x.|..x.x..."

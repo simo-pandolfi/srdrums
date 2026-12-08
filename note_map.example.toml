@@ -1,0 +1,23 @@
+# DIY 1978 Drums — example of a note map override.
+#
+# Copy it to
+#   %APPDATA%\DIY 1978 Drums\note_map.toml
+# and keep only what you want to change: the rest comes from the default map
+# (core/note_map.toml). The file is read when the plugin (or the standalone)
+# is activated: reload the project, or deactivate and reactivate the plugin,
+# to apply a change. Errors go to the log (NICE_LOG) and the default map is
+# used.
+#
+# Rules:
+# - an instrument written here replaces all its default notes;
+# - [] leaves an instrument without notes;
+# - a note written here is taken away from the instruments that had it in the
+#   default map (the log lists them);
+# - a note written here for two instruments is an error;
+# - instruments of pe78: bd sd hb lb cd lc sc mr cl;
+# - sections of machines this version does not know are ignored (log).
+
+[pe78]
+lc = [49]   # long cymbal on the crash only (46 is no longer mapped)
+sd = [38]   # snare on 38 only
+sc = [40]   # short cymbal on 40 (40 was a default snare note anyway)

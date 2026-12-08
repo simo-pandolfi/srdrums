@@ -1,0 +1,3 @@
+# Names of the bundles made by `cargo xtask bundle` (nice-plug-xtask).
+[srdrums]
+name = "DIY 1978 Drums"

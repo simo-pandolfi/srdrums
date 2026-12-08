@@ -1,0 +1,11 @@
+# rs1978drums and rswdf are private GitHub repositories: Cargo fetches them with
+# the git command line, so that the credentials of git (Git Credential Manager
+# on Windows) are used.
+[net]
+git-fetch-with-cli = true
+
+# `cargo xtask bundle <package> [--release]` (nice-plug-xtask).
+[alias]
+xtask = "run --package xtask --release --"
+
+# No target-cpu here: the plugin is built for the baseline x86-64 (02/D4).

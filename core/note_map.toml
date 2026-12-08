@@ -1,0 +1,21 @@
+# DIY 1978 Drums — default MIDI note map (02/D13-A: General MIDI percussion).
+#
+# Built into the plugin (include_str! in core/src/notemap.rs). To change it
+# without recompiling, write only what changes in
+#   %APPDATA%\DIY 1978 Drums\note_map.toml
+# (see note_map.example.toml): an instrument written there replaces all its
+# notes here, and its notes are taken away from the other instruments.
+#
+# One section per machine, one key per instrument: a list of MIDI notes
+# (0–127). A note belongs to one instrument only.
+
+[pe78]
+bd = [36, 35]      # bass drum: Bass Drum 1, Acoustic Bass Drum
+sd = [38, 40]      # snare: Acoustic Snare, Electric Snare
+hb = [60]          # hi bongo: Hi Bongo
+lb = [61]          # low bongo: Low Bongo
+cd = [64, 62, 63]  # conga: Low Conga, Mute Hi Conga, Open Hi Conga
+lc = [46, 49]      # long cymbal: Open Hi-Hat, Crash Cymbal 1
+sc = [42, 44]      # short cymbal: Closed Hi-Hat, Pedal Hi-Hat
+mr = [70]          # maracas: Maracas
+cl = [75]          # claves: Claves

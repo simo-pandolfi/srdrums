@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+
+## Unreleased
+
+First version, in development: not released, the development tags are pre-release tags. The *Practical Electronics*
+(January 1978) drum machine of rs1978drums `v0.1.0` as a CLAP/VST3 plugin and a standalone application.
+
+### Added
+
+- Plugin (CLAP, VST3) and standalone `srdrums-app`, built on nice-plug 0.4.2, nice-plug-egui 0.6.0, egui 0.37.0,
+  Rust 1.95. Output stereo (L = R) or mono, no input.
+- 18 parameters with stable ids, saved in the DAW project: sequencer (`seq_on`, `group`, `rhythm`; `tempo` in the
+  standalone only), master and six stem levels in dB (−60 … +12, smoothed, automatable), VR4 of the five tonal
+  voices, VR8 and VR9 (position 0…1, not automatable).
+- Editor in three columns (Sequencer, Levels, Trimmers) with the widgets of `srui`: a slider for each parameter, an
+  Off/On switch for the sequencer, a light/dark switch (kept while the plugin is loaded, dark at start).
+- `srui`: common egui UI crate (pre-study of the library shared with srsynth): Oklch themes, light and dark, derived
+  from one accent hue; horizontal slider and two-state switch for any parameter, adapted from srsynth.
+- MIDI notes: General MIDI percussion map, fixed 20 ms gates at the note's sample; partial override in
+  `%APPDATA%\DIY 1978 Drums\note_map.toml`.
+- Sequencer locked to the DAW's position and tempo, a new rhythm taking over at the end of the cycle. Built-in rhythm
+  groups M252AA, Classic, Hard and Test (TOML); overrides and new rhythms in `%APPDATA%\DIY 1978 Drums\rhythms\`.
+- Examples `bench` (cost of the audio path) and `render` (rhythm to WAV without a host); test that the audio path
+  does not allocate.
+
+### Fixed during development
+
+- Host gestures from the editor: with nice-plug-egui 0.6.0's `ParamSlider`, a click without moving left its gesture
+  open and the next slider wrote values outside any gesture (warnings in debug builds); `srui`'s slider does not.
+- Rhythm group and rhythm can be dragged slowly (a stepped parameter no longer loses small mouse moves).
+
+### Known issues
+
+- Graphic defects of the hand-made widgets, to be fixed before the release.
+
+### Verified
+
+- Cakewalk Sonar 2026.10 (VST3) on Windows: parameters (all listed for automation),
+  project state, notes, sequencer.
+- clap-validator 0.4.1: 36 passed, 0 failed.
+- pluginval 1.0.4, strictness level 10 with the GUI tests: SUCCESS (with the editor before `srui`).
+- With the `srui` editor (2026-12-08): tests, Cakewalk and the standalone on Windows.
+

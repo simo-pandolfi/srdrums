@@ -1,0 +1,23 @@
+[package]
+name = "srui"
+description = "Common egui UI for nice-plug plugins (pre-study, plan 02/D25-A): theme, colors, metrics, parameter widgets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+# The widgets and the theme are adapted from srsynth's GUI, MIT OR Apache-2.0.
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+egui.workspace = true
+# Param and ParamSetter (the widgets write through the host's GuiContext).
+nice-plug = { workspace = true, features = ["editor"] }
+# Oklch color recipes, as in srsynth (02/D24.1-B).
+palette.workspace = true
+
+[dev-dependencies]
+# tests/gestures.rs: the slider of nice-plug-egui, to show the gesture defect
+# that srui's slider fixes (02/D24-A).
+nice-plug-egui.workspace = true
