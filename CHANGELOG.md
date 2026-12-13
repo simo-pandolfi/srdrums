@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. The format foll
 First version, in development: not released, the development tags are pre-release tags. The *Practical Electronics*
 (January 1978) drum machine of rs1978drums `v0.1.0` as a CLAP/VST3 plugin and a standalone application.
 
+### Changed
+
+- `srui` moved to its own repository, srutils, without changes; imported at the tag `v0.1.0-dev.1`.
+
 ### Added
 
 - Plugin (CLAP, VST3) and standalone `srdrums-app`, built on nice-plug 0.4.2, nice-plug-egui 0.6.0, egui 0.37.0,

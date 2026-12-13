@@ -2579,10 +2579,10 @@ dependencies = [
 [[package]]
 name = "srui"
 version = "0.1.0"
+source = "git+https://github.com/simo-pandolfi/srutils.git?tag=v0.1.0-dev.1#d1c08d0986043ae3c457f56e69ebc54aea04ef49"
 dependencies = [
  "egui",
  "nice-plug",
- "nice-plug-egui",
  "palette",
 ]
 

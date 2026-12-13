@@ -34,7 +34,7 @@ srdrums-core = { path = "../core" }
 nice-plug = { workspace = true, features = ["editor", "vst3", "tracing-subscriber", "assert_process_allocs"] }
 nice-plug-egui.workspace = true
 # Editor widgets and theme (02/D24-A, D25-A).
-srui = { path = "../srui" }
+srui.workspace = true
 # Fonts for the editor text (nice-plug-egui does not enable them).
 egui.workspace = true
 

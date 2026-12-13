@@ -58,13 +58,14 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 |---|---|
 | `core` (`srdrums-core`) | Parameters (`Params`, the single definition) and the engine that drives `rs1978drums::machine::Machine`. Depends on `nice-plug` without default features. |
 | `plugin` (`srdrums`) | The nice-plug container: `Plugin`, CLAP and VST3 export, standalone binary `srdrums-app`. |
-| `srui` | Common egui UI (pre-study of the library shared with srsynth): themes, slider and switch for nice-plug parameters. No dependency on the plugin. |
 | `xtask` | `cargo xtask bundle` (nice-plug-xtask). |
 
 ## Build
 
-rs1978drums and rswdf are private repositories: Cargo fetches them with the git command line
-(`.cargo/config.toml`).
+rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (the editor widgets and themes, crate
+`srui`) are private repositories: Cargo fetches them with the git command line (`.cargo/config.toml`). To work on
+`srui` together with the plugin, uncomment the `[patch]` block at the end of `Cargo.toml` (a copy of srutils next to
+this folder) and comment it again before committing.
 
 ```
 cargo test --workspace
