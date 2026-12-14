@@ -1,3 +1,4 @@
 /target
 # Local plan documents (not versioned).
 /plans
+*.patch
