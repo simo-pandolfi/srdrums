@@ -57,7 +57,10 @@ const COLUMN_WIDTH: f32 = EDITOR_SIZE.0 / EDITOR_COLUMNS.len() as f32;
 /// Editor columns: title and parameter ids, top to bottom. Hidden parameters
 /// (`seq.tempo`) appear in the standalone only (02/D20-A).
 const EDITOR_COLUMNS: [(&str, &[&str]); 3] = [
-    ("Sequencer", &["seq.on", "seq.group", "seq.rhythm", "seq.tempo"]),
+    (
+        "Sequencer",
+        &["seq.on", "seq.group", "seq.rhythm", "seq.tempo"],
+    ),
     (
         "Levels",
         &[
@@ -211,18 +214,18 @@ impl Plugin for Drums {
         let p = &self.params;
         let transport = context.transport();
         let (host_playing, pos_beats, tempo) = if self.standalone {
-            (true, None, f64::from(p.tempo.value()))
+            (true, None, f64::from(p.seq.tempo.value()))
         } else {
             (
                 transport.playing,
                 transport.pos_beats(),
-                transport.tempo.unwrap_or(f64::from(p.tempo.value())),
+                transport.tempo.unwrap_or(f64::from(p.seq.tempo.value())),
             )
         };
         self.sequencer.begin_block(&BlockInput {
-            run: p.seq_on.value() && host_playing,
-            group: p.group.value().max(0) as usize,
-            rhythm: p.rhythm.value().max(0) as usize,
+            run: p.seq.on.value() && host_playing,
+            group: p.seq.group.value().max(0) as usize,
+            rhythm: p.seq.rhythm.value().max(0) as usize,
             pos_beats,
             tempo,
             fs,

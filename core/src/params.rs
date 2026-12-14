@@ -16,19 +16,22 @@
 //!   at the start of each block; VR4 is position ×
 //!   [`VR4_POT`](crate::engine::VR4_POT).
 //!
-//! The `#[id = "…"]` are a contract with the projects saved by the hosts: once
-//! released they never change (02/D5). They follow the convention of srparams
-//! (03/D27-C, D28): `module.name`, or `module[i].name` for a module with several
-//! instances, `i` from 1. The modules are the circuits of the drum machine:
-//! `pe78tonal[1..=5]` (BD, CL, LB, CD, HB, the order of
-//! [`TonalVoice`]), `pe78noise`; and `seq`, `master`. The field names below are
-//! the code's own and need not follow the ids.
+//! The ids are a contract with the projects saved by the hosts: once released
+//! they never change (02/D5). They come from the structure below
+//! (`#[derive(SrParams)]` of srparams, 03/D34-C, D35-A), in the convention of
+//! srparams (03/D27-C, D28): `module.name`, or `module[i].name` for a module
+//! with several instances, `i` from 1. The modules are the circuits of the
+//! drum machine, `pe78tonal[1..=5]` (BD, CL, LB, CD, HB: instance `i` is at
+//! position `i - 1`, the discriminant of its
+//! [`TonalVoice`](rs1978drums::machine::TonalVoice)) and `pe78noise`, plus
+//! `seq` and `master`. A field renamed here changes an id: `tests/params.rs` keeps the
+//! list.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 
 use nice_plug::prelude::*;
-use rs1978drums::machine::TonalVoice;
+use srparams::SrParams;
 
 use crate::engine::{LEVEL_MAX_DB, LEVEL_MIN_DB, Levels, MUTE_GAIN, TrimmerPositions};
 use crate::rhythms::{Library, MAX_GROUPS, MAX_RHYTHMS};
@@ -126,48 +129,57 @@ fn parse_slot(text: &str, names: &[&str], max: usize) -> Option<i32> {
     (i < max).then_some(i as i32)
 }
 
-/// The parameters of the plugin.
-#[derive(Params)]
-pub struct DrumsParams {
-    #[id = "seq.on"]
-    pub seq_on: BoolParam,
-    #[id = "seq.group"]
+/// Names of the tonal voices, in
+/// [`TonalVoice`](rs1978drums::machine::TonalVoice) order: parameter names shown
+/// by the host, and the groups of `pe78tonal` (`tests/params.rs` checks that
+/// they match).
+pub const TONAL_NAMES: [&str; 5] = ["BD", "CL", "LB", "CD", "HB"];
+
+/// Sequencer (`seq`).
+#[derive(SrParams)]
+pub struct Seq {
+    pub on: BoolParam,
     pub group: IntParam,
-    #[id = "seq.rhythm"]
     pub rhythm: IntParam,
-    #[id = "seq.tempo"]
+    /// Standalone only, hidden from the host.
     pub tempo: FloatParam,
+}
 
-    #[id = "master.level"]
-    pub master: FloatParam,
+/// Master output (`master`).
+#[derive(SrParams)]
+pub struct Master {
+    pub level: FloatParam,
+}
 
-    #[id = "pe78tonal[1].level"]
-    pub lvl_bd: FloatParam,
-    #[id = "pe78tonal[2].level"]
-    pub lvl_cl: FloatParam,
-    #[id = "pe78tonal[3].level"]
-    pub lvl_lb: FloatParam,
-    #[id = "pe78tonal[4].level"]
-    pub lvl_cd: FloatParam,
-    #[id = "pe78tonal[5].level"]
-    pub lvl_hb: FloatParam,
-    #[id = "pe78noise.level"]
-    pub lvl_noise: FloatParam,
+/// A tonal voice (`pe78tonal[i]`): its stem level and its VR4.
+#[derive(SrParams)]
+pub struct Pe78Tonal {
+    pub level: FloatParam,
+    pub vr4: FloatParam,
+}
 
-    #[id = "pe78tonal[1].vr4"]
-    pub vr4_bd: FloatParam,
-    #[id = "pe78tonal[2].vr4"]
-    pub vr4_cl: FloatParam,
-    #[id = "pe78tonal[3].vr4"]
-    pub vr4_lb: FloatParam,
-    #[id = "pe78tonal[4].vr4"]
-    pub vr4_cd: FloatParam,
-    #[id = "pe78tonal[5].vr4"]
-    pub vr4_hb: FloatParam,
-    #[id = "pe78noise.vr8"]
+/// The noise section (`pe78noise`): its stem level, VR8 and VR9.
+#[derive(SrParams)]
+pub struct Pe78Noise {
+    pub level: FloatParam,
     pub vr8: FloatParam,
-    #[id = "pe78noise.vr9"]
     pub vr9: FloatParam,
+}
+
+/// The parameters of the plugin.
+#[derive(SrParams)]
+#[srparams(root)]
+pub struct DrumsParams {
+    #[srparams(group = "Sequencer")]
+    pub seq: Seq,
+    #[srparams(group = "Master")]
+    pub master: Master,
+    /// Instance `i` at position `i - 1`, the discriminant of its
+    /// [`TonalVoice`](rs1978drums::machine::TonalVoice).
+    #[srparams(groups = ["BD", "CL", "LB", "CD", "HB"])]
+    pub pe78tonal: [Pe78Tonal; 5],
+    #[srparams(group = "Noise")]
+    pub pe78noise: Pe78Noise,
 }
 
 impl Default for DrumsParams {
@@ -182,14 +194,13 @@ impl DrumsParams {
     /// Parameters whose `group` and `rhythm` show the names in `names`.
     pub fn new(names: Arc<RhythmNames>) -> Self {
         let t = TrimmerPositions::default();
-        let vr4 = |v: TonalVoice| t.vr4[v as usize];
         let group_names = names.clone();
         let group_parse = names.clone();
         let group_callback = names.clone();
         let rhythm_names = names.clone();
         let rhythm_parse = names;
-        Self {
-            seq_on: BoolParam::new("Sequencer", false),
+        let seq = Seq {
+            on: BoolParam::new("Sequencer", false),
             group: IntParam::new(
                 "Group",
                 0,
@@ -229,20 +240,22 @@ impl DrumsParams {
             .with_unit(" BPM")
             .non_automatable()
             .hide(),
-            master: level("Master"),
-            lvl_bd: level("BD level"),
-            lvl_cl: level("CL level"),
-            lvl_lb: level("LB level"),
-            lvl_cd: level("CD level"),
-            lvl_hb: level("HB level"),
-            lvl_noise: level("Noise level"),
-            vr4_bd: trimmer("BD decay (VR4)", vr4(TonalVoice::Bd)),
-            vr4_cl: trimmer("CL decay (VR4)", vr4(TonalVoice::Cl)),
-            vr4_lb: trimmer("LB decay (VR4)", vr4(TonalVoice::Lb)),
-            vr4_cd: trimmer("CD decay (VR4)", vr4(TonalVoice::Cd)),
-            vr4_hb: trimmer("HB decay (VR4)", vr4(TonalVoice::Hb)),
-            vr8: trimmer("Noise level (VR8)", t.vr8),
-            vr9: trimmer("Snare/cymbals balance (VR9)", t.vr9),
+        };
+        Self {
+            seq,
+            master: Master {
+                level: level("Master"),
+            },
+            // Position i: the TonalVoice with discriminant i.
+            pe78tonal: std::array::from_fn(|i| Pe78Tonal {
+                level: level(&format!("{} level", TONAL_NAMES[i])),
+                vr4: trimmer(&format!("{} decay (VR4)", TONAL_NAMES[i]), t.vr4[i]),
+            }),
+            pe78noise: Pe78Noise {
+                level: level("Noise level"),
+                vr8: trimmer("Noise level (VR8)", t.vr8),
+                vr9: trimmer("Snare/cymbals balance (VR9)", t.vr9),
+            },
         }
     }
 }
@@ -252,31 +265,26 @@ impl DrumsParams {
     /// audio thread).
     #[inline]
     pub fn next_levels(&self) -> Levels {
+        let t = &self.pe78tonal;
         Levels {
             stems: [
-                self.lvl_bd.smoothed.next(),
-                self.lvl_cl.smoothed.next(),
-                self.lvl_lb.smoothed.next(),
-                self.lvl_cd.smoothed.next(),
-                self.lvl_hb.smoothed.next(),
-                self.lvl_noise.smoothed.next(),
+                t[0].level.smoothed.next(),
+                t[1].level.smoothed.next(),
+                t[2].level.smoothed.next(),
+                t[3].level.smoothed.next(),
+                t[4].level.smoothed.next(),
+                self.pe78noise.level.smoothed.next(),
             ],
-            master: self.master.smoothed.next(),
+            master: self.master.level.smoothed.next(),
         }
     }
 
     /// Current trimmer positions (call once per block).
     pub fn trimmer_positions(&self) -> TrimmerPositions {
         TrimmerPositions {
-            vr4: [
-                self.vr4_bd.value(),
-                self.vr4_cl.value(),
-                self.vr4_lb.value(),
-                self.vr4_cd.value(),
-                self.vr4_hb.value(),
-            ],
-            vr8: self.vr8.value(),
-            vr9: self.vr9.value(),
+            vr4: self.pe78tonal.each_ref().map(|m| m.vr4.value()),
+            vr8: self.pe78noise.vr8.value(),
+            vr9: self.pe78noise.vr9.value(),
         }
     }
 }

@@ -11,13 +11,14 @@ use nice_plug::context::gui::{GuiContext, GuiContextInner};
 use nice_plug::prelude::*;
 use rs1978drums::machine::TonalVoice;
 use srdrums_core::engine::{Levels, TrimmerPositions};
-use srdrums_core::params::DrumsParams;
+use srdrums_core::params::{DrumsParams, Pe78Tonal, TONAL_NAMES};
 use srparams::convention::check_ids;
 use srparams::nice::NiceParamTable;
 use srparams::{ParamKey, ParamWriter};
 
-/// The ids, in declaration order. Changing one breaks the saved projects.
-/// Convention of srparams (03/D27-C, D28).
+/// The ids, in the order of `param_map()` (modules, then parameters, in field
+/// order). Changing one breaks the saved projects. Convention of srparams
+/// (03/D27-C, D28); generated from `DrumsParams` (03/D35-A).
 const IDS: [&str; 18] = [
     "seq.on",
     "seq.group",
@@ -25,16 +26,16 @@ const IDS: [&str; 18] = [
     "seq.tempo",
     "master.level",
     "pe78tonal[1].level",
-    "pe78tonal[2].level",
-    "pe78tonal[3].level",
-    "pe78tonal[4].level",
-    "pe78tonal[5].level",
-    "pe78noise.level",
     "pe78tonal[1].vr4",
+    "pe78tonal[2].level",
     "pe78tonal[2].vr4",
+    "pe78tonal[3].level",
     "pe78tonal[3].vr4",
+    "pe78tonal[4].level",
     "pe78tonal[4].vr4",
+    "pe78tonal[5].level",
     "pe78tonal[5].vr4",
+    "pe78noise.level",
     "pe78noise.vr8",
     "pe78noise.vr9",
 ];
@@ -77,14 +78,15 @@ fn tonal_modules_are_the_engine_voices() {
         let access = table.access(&setter);
         let index = n as u8 + 1;
 
-        let vr4 = ParamKey::new("pe78tonal", index, "vr4").unwrap();
+        let module = DrumsParams::PE78TONAL.at(index);
+        let vr4 = module.param(Pe78Tonal::VR4).to_key();
         assert_eq!(vr4.array_position(), Some(position));
         access.set_once(table.get(&vr4).unwrap(), 0.25);
         let mut expected = TrimmerPositions::default();
         expected.vr4[position] = 0.25;
         assert_eq!(params.trimmer_positions(), expected, "{vr4}");
 
-        let level = ParamKey::new("pe78tonal", index, "level").unwrap();
+        let level = module.param(Pe78Tonal::LEVEL).to_key();
         access.set_once(table.get(&level).unwrap(), 0.0);
         for (_, ptr, _) in params.param_map() {
             unsafe { ptr._internal_update_smoother(48_000.0, true) };
@@ -96,47 +98,76 @@ fn tonal_modules_are_the_engine_voices() {
     }
 }
 
+/// One host group per module, the tonal voices named as in `TONAL_NAMES`.
+#[test]
+fn groups_are_the_modules() {
+    for (id, _, group) in DrumsParams::default().param_map() {
+        let key = ParamKey::parse(&id).unwrap();
+        let expected = match key.module() {
+            "seq" => "Sequencer",
+            "master" => "Master",
+            "pe78tonal" => TONAL_NAMES[key.array_position().unwrap()],
+            "pe78noise" => "Noise",
+            m => panic!("module {m}"),
+        };
+        assert_eq!(group, expected, "{id}");
+    }
+}
+
 #[test]
 fn levels_and_sequencer_are_automatable_trimmers_and_tempo_are_not() {
     let params = DrumsParams::default();
     for (id, ptr, _) in params.param_map() {
         let flags = unsafe { ptr.flags() };
         let automatable = !flags.contains(ParamFlags::NON_AUTOMATABLE);
-        let expect = id.ends_with(".level")
-            || ["seq.on", "seq.group", "seq.rhythm"].contains(&id.as_str());
+        let expect =
+            id.ends_with(".level") || ["seq.on", "seq.group", "seq.rhythm"].contains(&id.as_str());
         assert_eq!(automatable, expect, "{id}");
         // Only the tempo is hidden from the host (02/D20-A).
-        assert_eq!(flags.contains(ParamFlags::HIDDEN), id == "seq.tempo", "{id}");
+        assert_eq!(
+            flags.contains(ParamFlags::HIDDEN),
+            id == "seq.tempo",
+            "{id}"
+        );
     }
 }
 
 #[test]
 fn group_and_rhythm_show_names() {
     let params = DrumsParams::default();
-    assert!(!params.seq_on.value());
-    assert_eq!(params.tempo.value(), 100.0);
-    assert_eq!(params.group.to_string(), "M252AA");
-    assert_eq!(params.rhythm.to_string(), "Waltz");
+    assert!(!params.seq.on.value());
+    assert_eq!(params.seq.tempo.value(), 100.0);
+    assert_eq!(params.seq.group.to_string(), "M252AA");
+    assert_eq!(params.seq.rhythm.to_string(), "Waltz");
     assert_eq!(
-        params.group.normalized_value_to_string(1.0 / 31.0, false),
+        params
+            .seq
+            .group
+            .normalized_value_to_string(1.0 / 31.0, false),
         "Classic"
     );
-    assert_eq!(params.group.normalized_value_to_string(1.0, false), "—");
+    assert_eq!(params.seq.group.normalized_value_to_string(1.0, false), "—");
     assert_eq!(
-        params.rhythm.normalized_value_to_string(14.0 / 63.0, false),
+        params
+            .seq
+            .rhythm
+            .normalized_value_to_string(14.0 / 63.0, false),
         "Bossa Nova"
     );
     assert_eq!(
-        params.rhythm.normalized_value_to_string(15.0 / 63.0, false),
+        params
+            .seq
+            .rhythm
+            .normalized_value_to_string(15.0 / 63.0, false),
         "—"
     );
 
     // The rhythm's text follows the group parameter.
     let ctx = own_context();
     let setter = ctx.param_setter();
-    setter.set_parameter(&params.group, 3);
-    assert_eq!(params.group.to_string(), "Test");
-    assert_eq!(params.rhythm.to_string(), "Test bd");
+    setter.set_parameter(&params.seq.group, 3);
+    assert_eq!(params.seq.group.to_string(), "Test");
+    assert_eq!(params.seq.rhythm.to_string(), "Test bd");
 }
 
 #[test]
@@ -147,7 +178,11 @@ fn defaults() {
     assert!((t.vr4[0] - 148e3 / 470e3).abs() < 1e-6, "{}", t.vr4[0]);
     assert!((t.vr8 - 0.9).abs() < 1e-6, "{}", t.vr8);
     assert!((t.vr9 - 80.0 / 220.0).abs() < 1e-6, "{}", t.vr9);
-    for p in [&params.master, &params.lvl_bd, &params.lvl_noise] {
+    for p in [
+        &params.master.level,
+        &params.pe78tonal[0].level,
+        &params.pe78noise.level,
+    ] {
         assert_eq!(p.value(), 1.0);
         assert_eq!(p.to_string(), "0.0 dB");
     }
@@ -156,7 +191,7 @@ fn defaults() {
 #[test]
 fn level_text() {
     let params = DrumsParams::default();
-    let p = &params.lvl_bd;
+    let p = &params.pe78tonal[0].level;
     assert_eq!(p.normalized_value_to_string(0.0, true), "-inf dB");
     let top = p.normalized_value_to_string(1.0, true);
     assert_eq!(top, "12.0 dB");
@@ -213,9 +248,9 @@ fn values_written_through_a_gui_context_reach_the_engine_side() {
     let params = DrumsParams::default();
     let ctx = own_context();
     let setter = ctx.param_setter();
-    setter.begin_set_parameter(&params.vr4_bd);
-    setter.set_parameter(&params.vr4_bd, 0.25);
-    setter.end_set_parameter(&params.vr4_bd);
+    setter.begin_set_parameter(&params.pe78tonal[0].vr4);
+    setter.set_parameter(&params.pe78tonal[0].vr4, 0.25);
+    setter.end_set_parameter(&params.pe78tonal[0].vr4);
     assert_eq!(params.trimmer_positions().vr4[0], 0.25);
 
     // Levels: the smoother goes to the new value in 20 ms.
@@ -224,7 +259,7 @@ fn values_written_through_a_gui_context_reach_the_engine_side() {
         unsafe { ptr._internal_update_smoother(fs, true) };
     }
     assert_eq!(params.next_levels(), Levels::UNITY);
-    setter.set_parameter(&params.master, 0.5);
+    setter.set_parameter(&params.master.level, 0.5);
     for (_, ptr, _) in params.param_map() {
         unsafe { ptr._internal_update_smoother(fs, false) };
     }

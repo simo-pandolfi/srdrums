@@ -14,10 +14,10 @@ rs1978drums.workspace = true
 nice-plug.workspace = true
 # Note map files (02/D14).
 toml.workspace = true
+# The parameters' ids from their module structure (03/D35-A).
+srparams.workspace = true
 
 [dev-dependencies]
 # GuiContext and ParamSetter (tests/params.rs) are behind nice-plug's
 # `editor` feature since 0.4.
 nice-plug = { workspace = true, features = ["editor"] }
-# The id convention and its checks (tests/params.rs, 03/D27-C).
-srparams.workspace = true

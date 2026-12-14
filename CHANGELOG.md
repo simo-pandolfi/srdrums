@@ -14,6 +14,10 @@ First version, in development: not released, the development tags are pre-releas
 - Parameter ids in the convention of srutils' `srparams`: `module.name`, `module[i].name` with `i` from 1; the
   modules are the circuits (`pe78tonal[1..=5]` for BD, CL, LB, CD, HB, `pe78noise`), `seq` and `master`. Projects
   saved with the earlier ids lose their parameter values.
+- Parameters as modules, one struct per circuit (`Seq`, `Master`, `Pe78Tonal` × 5, `Pe78Noise`), with
+  `#[derive(SrParams)]` of srutils' `srparams`: the ids come from the module and field names (unchanged from the
+  previous entry), the code refers to parameters through keys checked by the compiler. In the host, the parameters
+  are grouped by module (Sequencer, Master, BD, CL, LB, CD, HB, Noise) and listed module by module.
 
 ### Added
 

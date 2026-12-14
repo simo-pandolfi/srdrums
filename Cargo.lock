@@ -2580,15 +2580,26 @@ dependencies = [
 [[package]]
 name = "srparams"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=df23c41585af2e1b356ca7f6710ecf304860970e#df23c41585af2e1b356ca7f6710ecf304860970e"
+source = "git+https://github.com/simo-pandolfi/srutils.git?rev=ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12#ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12"
 dependencies = [
  "nice-plug",
+ "srparams-derive",
+]
+
+[[package]]
+name = "srparams-derive"
+version = "0.1.0"
+source = "git+https://github.com/simo-pandolfi/srutils.git?rev=ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12#ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
 name = "srui"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=df23c41585af2e1b356ca7f6710ecf304860970e#df23c41585af2e1b356ca7f6710ecf304860970e"
+source = "git+https://github.com/simo-pandolfi/srutils.git?rev=ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12#ce9ec30b29a2161dfdad3a1f39ac5d63ff1c0c12"
 dependencies = [
  "egui",
  "nice-plug",

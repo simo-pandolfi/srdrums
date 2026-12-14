@@ -11,6 +11,12 @@
 //! In this crate because the guard is the global allocator of nice-plug with
 //! `assert_process_allocs`: a test of `srdrums-core` with an allocator of
 //! its own would conflict with it in `cargo test --workspace`.
+//!
+//! Debug builds only: in release `nice-assert-no-alloc` has its default
+//! feature `disable_release` (which excludes `warn_release`), the guard does
+//! nothing and the violation counters do not exist.
+
+#![cfg(debug_assertions)]
 
 use nice_assert_no_alloc::{assert_no_alloc, reset_violation_count, violation_count};
 use srdrums_core::engine::{Engine, Levels, TrimmerPositions};
