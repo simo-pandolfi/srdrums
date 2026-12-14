@@ -11,14 +11,18 @@ First version, in development: not released, the development tags are pre-releas
 ### Changed
 
 - `srui` moved to its own repository, srutils, without changes; imported at the tag `v0.1.0-dev.1`.
+- Parameter ids in the convention of srutils' `srparams`: `module.name`, `module[i].name` with `i` from 1; the
+  modules are the circuits (`pe78tonal[1..=5]` for BD, CL, LB, CD, HB, `pe78noise`), `seq` and `master`. Projects
+  saved with the earlier ids lose their parameter values.
 
 ### Added
 
 - Plugin (CLAP, VST3) and standalone `srdrums-app`, built on nice-plug 0.4.2, nice-plug-egui 0.6.0, egui 0.37.0,
   Rust 1.95. Output stereo (L = R) or mono, no input.
-- 18 parameters with stable ids, saved in the DAW project: sequencer (`seq_on`, `group`, `rhythm`; `tempo` in the
-  standalone only), master and six stem levels in dB (−60 … +12, smoothed, automatable), VR4 of the five tonal
-  voices, VR8 and VR9 (position 0…1, not automatable).
+- 18 parameters with stable ids, saved in the DAW project: sequencer (`seq.on`, `seq.group`, `seq.rhythm`;
+  `seq.tempo` in the standalone only), master and six stem levels in dB (−60 … +12, smoothed, automatable;
+  `master.level`, `pe78tonal[i].level`, `pe78noise.level`), VR4 of the five tonal voices (`pe78tonal[i].vr4`), VR8
+  and VR9 (`pe78noise.vr8`, `pe78noise.vr9`; position 0…1, not automatable).
 - Editor in three columns (Sequencer, Levels, Trimmers) with the widgets of `srui`: a slider for each parameter, an
   Off/On switch for the sequencer, a light/dark switch (kept while the plugin is loaded, dark at start).
 - `srui`: common egui UI crate (pre-study of the library shared with srsynth): Oklch themes, light and dark, derived

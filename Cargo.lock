@@ -2573,13 +2573,22 @@ version = "0.1.0"
 dependencies = [
  "nice-plug",
  "rs1978drums",
+ "srparams",
  "toml",
+]
+
+[[package]]
+name = "srparams"
+version = "0.1.0"
+source = "git+https://github.com/simo-pandolfi/srutils.git?rev=df23c41585af2e1b356ca7f6710ecf304860970e#df23c41585af2e1b356ca7f6710ecf304860970e"
+dependencies = [
+ "nice-plug",
 ]
 
 [[package]]
 name = "srui"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=f78fa9f1dd6220e815e04036d53cdb05bbf939ca#f78fa9f1dd6220e815e04036d53cdb05bbf939ca"
+source = "git+https://github.com/simo-pandolfi/srutils.git?rev=df23c41585af2e1b356ca7f6710ecf304860970e#df23c41585af2e1b356ca7f6710ecf304860970e"
 dependencies = [
  "egui",
  "nice-plug",

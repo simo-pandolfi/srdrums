@@ -3,33 +3,34 @@
 # Copyright (c) 2026 Simone Pandolfi
 """Keep srdrums and srutils in step (plan 03, D18-A, D25-A).
 
-srdrums takes `srui` from the srutils repository on GitHub. While both are
-being changed, srdrums uses the local copy of srutils through the `[patch]`
-block at the end of `Cargo.toml`; when both work, srutils is committed and
-pushed, and srdrums points again to GitHub: to the commit (`rev`) between
-milestones, to an annotated tag `v0.1.0-dev.N` at a milestone.
+srdrums takes crates of the srutils repository on GitHub (srui, srparams).
+While both are being changed, srdrums uses the local copy of srutils through
+the `[patch]` block at the end of `Cargo.toml`; when both work, srutils is
+committed and pushed, and srdrums points again to GitHub: to the commit (`rev`)
+between milestones, to an annotated tag `v0.1.0-dev.N` at a milestone. Every
+crate of srutils is taken at the same rev or tag.
 
 Commands (run from anywhere; srutils is looked for next to srdrums):
 
     python tools/srutils.py status
         Checks, changes nothing: is the [patch] block active, where Cargo.lock
-        takes srui from, does srutils have uncommitted or unpushed work, does
-        the rev or tag of Cargo.toml exist on GitHub.
+        takes each crate from, does srutils have uncommitted or unpushed work,
+        does the rev or tag of Cargo.toml exist on GitHub.
 
     python tools/srutils.py local
-        Activates the [patch] block (srdrums uses ../srutils/srui) and shows
-        `cargo tree -i srui`.
+        Activates the [patch] block (srdrums uses ../srutils) and shows
+        `cargo tree -i` for each crate.
 
     python tools/srutils.py pin [--tag v0.1.0-dev.N] [--no-test]
         Requires srutils committed and pushed (and the tag, if given, pushed
         and on srutils' HEAD); runs srutils' tests; then writes the rev of
-        srutils' HEAD (or the tag) in srdrums' Cargo.toml, comments the [patch]
-        block out again, updates Cargo.lock (`cargo fetch`), checks `cargo tree
-        -i srui` and runs srdrums' tests. On any failure after the edit, Cargo.toml
-        and Cargo.lock are restored. Prints the git commands for the commit of
-        srdrums; it does not commit or push.
+        srutils' HEAD (or the tag) on every srutils crate in srdrums'
+        Cargo.toml, comments the [patch] block out again, updates Cargo.lock
+        (`cargo fetch`), checks `cargo tree -i` and runs srdrums' tests. On any
+        failure after the edit, Cargo.toml and Cargo.lock are restored. Prints
+        the git commands for the commit of srdrums; it does not commit or push.
 
-Options: --srutils PATH (default: the folder of the [patch] path, else
+Options: --srutils PATH (default: the folder of the [patch] paths, else
 ../srutils), --no-fetch (do not contact GitHub; the remote checks are skipped).
 """
 
@@ -43,15 +44,18 @@ ROOT = Path(__file__).resolve().parent.parent
 CARGO_TOML = ROOT / "Cargo.toml"
 CARGO_LOCK = ROOT / "Cargo.lock"
 
-# `srui = { git = "URL", tag = "..." }` or `rev = "..."`, in [workspace.dependencies].
+# `name = { git = "URL", tag = "..." }` or `rev = "..."`, in [workspace.dependencies].
 DEP_RE = re.compile(
-    r'^(?P<head>srui\s*=\s*\{\s*git\s*=\s*"(?P<url>[^"]+)"\s*,\s*)'
-    r'(?P<kind>tag|rev)\s*=\s*"(?P<value>[^"]+)"(?P<tail>\s*\}.*)$',
+    r'^(?P<head>(?P<name>[a-z][a-z0-9_-]*)\s*=\s*\{\s*git\s*=\s*"(?P<url>[^"]+)"\s*,\s*)'
+    r'(?P<kind>tag|rev)\s*=\s*"(?P<value>[^"]+)"(?P<tail>[ \t]*\}[^\r\n]*)',
     re.M,
 )
-# The [patch] block: two lines, commented out with "# " or active.
-PATCH_HEAD_RE = re.compile(r'^(?P<c>#\s*)?\[patch\."(?P<url>[^"]+)"\]\s*$', re.M)
-PATCH_LINE_RE = re.compile(r'^(?P<c>#\s*)?srui\s*=\s*\{\s*path\s*=\s*"(?P<path>[^"]+)"\s*\}\s*$', re.M)
+# The [patch] block: a header and one line per crate, commented out with "# " or
+# active. [ \t] instead of \s: a match must not swallow the end of the line.
+PATCH_HEAD_RE = re.compile(r'^(?P<c>#[ \t]*)?\[patch\."(?P<url>[^"]+)"\][ \t]*\r?$', re.M)
+PATCH_LINE_RE = re.compile(
+    r'^(?P<c>#[ \t]*)?(?P<name>[a-z][a-z0-9_-]*)\s*=\s*\{\s*path\s*=\s*"(?P<path>[^"]+)"\s*\}[ \t]*$'
+)
 
 
 class Fail(Exception):
@@ -80,7 +84,7 @@ def git(repo, *args, check=True):
 
 
 def read(path):
-    # newline="" keeps the line endings as they are (LF, .gitattributes).
+    # newline="" keeps the line endings as they are.
     with open(path, encoding="utf-8", newline="") as f:
         return f.read()
 
@@ -90,48 +94,90 @@ def write(path, text):
         f.write(text)
 
 
+class Manifest:
+    """Cargo.toml: the srutils dependencies and the [patch] block."""
+
+    def __init__(self, text):
+        self.text = text
+        self.head = PATCH_HEAD_RE.search(text)
+        if not self.head:
+            raise Fail("Cargo.toml: no [patch] block for srutils (see the end of the file).")
+        self.url = self.head.group("url")
+        self.deps = [m for m in DEP_RE.finditer(text) if m.group("url") == self.url]
+        if not self.deps:
+            raise Fail(f'Cargo.toml: no `name = {{ git = "{self.url}", tag|rev = "..." }}` line.')
+        # The [patch] lines: the lines right after the header that match,
+        # as (offset in text, raw line, match).
+        self.lines = []
+        offset = self.head.end()
+        rest = text[offset:]
+        nl = rest.find("\n")
+        offset += nl + 1 if nl >= 0 else len(rest)
+        for raw in text[offset:].splitlines(keepends=True):
+            m = PATCH_LINE_RE.match(raw.rstrip("\r\n"))
+            if not m:
+                break
+            self.lines.append((offset, raw, m))
+            offset += len(raw)
+
+        names = sorted(d.group("name") for d in self.deps)
+        patched = sorted(m.group("name") for _, _, m in self.lines)
+        if names != patched:
+            raise Fail(f"Cargo.toml: srutils crates {names} but [patch] lines for {patched}: fix them by hand.")
+        values = {(d.group("kind"), d.group("value")) for d in self.deps}
+        if len(values) != 1:
+            raise Fail(f"Cargo.toml: the srutils crates are at different versions {sorted(values)}: fix them by hand.")
+        (self.kind, self.value), = values
+        states = {bool(self.head.group("c"))} | {bool(m.group("c")) for _, _, m in self.lines}
+        if len(states) != 1:
+            raise Fail("Cargo.toml: the [patch] block is half commented out: fix it by hand.")
+
+    @property
+    def names(self):
+        return [d.group("name") for d in self.deps]
+
+    @property
+    def patch_active(self):
+        return not self.head.group("c")
+
+    def srutils_dir(self, override):
+        if override:
+            return Path(override).resolve()
+        # ../srutils/srui -> ../srutils
+        return (ROOT / self.lines[0][2].group("path")).resolve().parent
+
+    def with_patch(self, active):
+        """The text with the [patch] block active or commented out."""
+        def fix(line, c):
+            body = line[len(c or ""):]
+            return body if active else "# " + body
+        text = self.text
+        # From the end, so the offsets stay valid.
+        for offset, raw, m in reversed(self.lines):
+            text = text[:offset] + fix(raw, m.group("c")) + text[offset + len(raw):]
+        h = self.head
+        return text[:h.start()] + fix(h.group(0), h.group("c")) + text[h.end():]
+
+    def with_version(self, text, kind, value):
+        """`text` with every srutils crate at `kind` = `value`."""
+        def sub(m):
+            if m.group("url") != self.url:
+                return m.group(0)
+            return f'{m.group("head")}{kind} = "{value}"{m.group("tail")}'
+        return DEP_RE.sub(sub, text)
+
+
 def manifest():
-    """Cargo.toml text, the srui dependency and the [patch] block."""
-    text = read(CARGO_TOML)
-    dep = DEP_RE.search(text)
-    head = PATCH_HEAD_RE.search(text)
-    line = PATCH_LINE_RE.search(text)
-    if not dep:
-        raise Fail('Cargo.toml: no `srui = { git = "...", tag|rev = "..." }` line.')
-    if not head or not line:
-        raise Fail("Cargo.toml: no [patch] block for srui (see the end of the file).")
-    if head.group("url") != dep.group("url"):
-        raise Fail(f"Cargo.toml: the [patch] URL {head.group('url')} differs from the dependency's {dep.group('url')}.")
-    if bool(head.group("c")) != bool(line.group("c")):
-        raise Fail("Cargo.toml: the two lines of the [patch] block are half commented out: fix them by hand.")
-    return text, dep, head, line
+    return Manifest(read(CARGO_TOML))
 
 
-def patch_active(head):
-    return not head.group("c")
-
-
-def set_patch(text, active):
-    """The text with the [patch] block active or commented out."""
-    def fix(m):
-        body = m.group(0)[len(m.group("c") or ""):]
-        return body if active else "# " + body
-    text = PATCH_HEAD_RE.sub(fix, text, count=1)
-    return PATCH_LINE_RE.sub(fix, text, count=1)
-
-
-def srutils_dir(line, override):
-    if override:
-        return Path(override).resolve()
-    # ../srutils/srui -> ../srutils
-    return (ROOT / line.group("path")).resolve().parent
-
-
-def lock_source():
-    """`source` of srui in Cargo.lock: a git URL, or None for a path (local copy)."""
+def lock_source(name):
+    """(found, source) of `name` in Cargo.lock: source None for a local path."""
+    if not CARGO_LOCK.exists():
+        return False, None
     text = read(CARGO_LOCK)
     for block in text.split("[[package]]"):
-        if re.search(r'^name = "srui"\s*$', block, re.M):
+        if re.search(rf'^name = "{re.escape(name)}"\s*$', block, re.M):
             m = re.search(r'^source = "([^"]+)"', block, re.M)
             return True, m.group(1) if m else None
     return False, None
@@ -168,32 +214,39 @@ def tag_commit(repo, tag, remote):
     return out if code == 0 else None
 
 
+def tree(names):
+    """`cargo tree -i` of each crate; returns the outputs joined."""
+    outs = []
+    for name in names:
+        _, out = run(["cargo", "tree", "-i", name, "--depth", "0"], ROOT)
+        print(out)
+        outs.append(out)
+    return outs
+
+
 # ── commands ─────────────────────────────────────────────────────────────────
 
 
 def cmd_status(args):
     problems = 0
-    text, dep, head, line = manifest()
-    repo = srutils_dir(line, args.srutils)
+    m = manifest()
+    repo = m.srutils_dir(args.srutils)
     print(f"srdrums: {ROOT}")
     print(f"srutils: {repo}")
-    print(f"Cargo.toml: srui {dep.group('kind')} = {dep.group('value')}")
-    print(f"[patch] block: {'ACTIVE (local copy)' if patch_active(head) else 'commented out (GitHub)'}")
+    print(f"Cargo.toml: {', '.join(m.names)} at {m.kind} = {m.value}")
+    print(f"[patch] block: {'ACTIVE (local copy)' if m.patch_active else 'commented out (GitHub)'}")
 
-    found, source = lock_source()
-    if not found:
-        print("Cargo.lock: no srui (run cargo build)")
-    elif source is None:
-        print("Cargo.lock: srui from a local path")
-    else:
-        print(f"Cargo.lock: srui from {source}")
-    if found and patch_active(head) != (source is None):
-        print("  ! Cargo.lock does not match the [patch] block: run `cargo fetch`.")
-        problems += 1
-    if found and source and not patch_active(head):
-        expected = f"{dep.group('kind')}={dep.group('value')}"
-        if expected not in source:
-            print(f"  ! Cargo.lock does not take srui at {expected}: run `cargo fetch`.")
+    for name in m.names:
+        found, source = lock_source(name)
+        if not found:
+            print(f"Cargo.lock: no {name} (run cargo fetch)")
+            continue
+        print(f"Cargo.lock: {name} from {'a local path' if source is None else source}")
+        if m.patch_active != (source is None):
+            print(f"  ! Cargo.lock does not match the [patch] block for {name}: run `cargo fetch`.")
+            problems += 1
+        elif source and f"{m.kind}={m.value}" not in source:
+            print(f"  ! Cargo.lock does not take {name} at {m.kind}={m.value}: run `cargo fetch`.")
             problems += 1
 
     if not (repo / ".git").exists():
@@ -218,14 +271,13 @@ def cmd_status(args):
             if ahead != "0":
                 print(f"  ! srutils has {ahead} commit(s) not pushed: git push")
                 problems += 1
-        if dep.group("kind") == "rev":
-            if not on_remote(repo, dep.group("value")):
-                print(f"  ! rev {dep.group('value')[:12]} of Cargo.toml is not on GitHub.")
+        if m.kind == "rev":
+            if not on_remote(repo, m.value):
+                print(f"  ! rev {m.value[:12]} of Cargo.toml is not on GitHub.")
                 problems += 1
-        else:
-            if tag_commit(repo, dep.group("value"), remote=True) is None:
-                print(f"  ! tag {dep.group('value')} of Cargo.toml is not on GitHub: git push origin {dep.group('value')}")
-                problems += 1
+        elif tag_commit(repo, m.value, remote=True) is None:
+            print(f"  ! tag {m.value} of Cargo.toml is not on GitHub: git push origin {m.value}")
+            problems += 1
 
     _, mine = git(ROOT, "status", "--porcelain")
     print(f"srdrums: {'uncommitted changes' if mine else 'clean'}")
@@ -234,26 +286,25 @@ def cmd_status(args):
 
 
 def cmd_local(args):
-    text, dep, head, line = manifest()
-    repo = srutils_dir(line, args.srutils)
-    if not (repo / "srui" / "Cargo.toml").exists():
-        raise Fail(f"{repo / 'srui'} not found: is srutils next to srdrums?")
-    if patch_active(head):
+    m = manifest()
+    for _, _, line in m.lines:
+        path = (ROOT / line.group("path")).resolve()
+        if not (path / "Cargo.toml").exists():
+            raise Fail(f"{path} not found: is srutils next to srdrums?")
+    if m.patch_active:
         print("[patch] block already active.")
     else:
-        write(CARGO_TOML, set_patch(text, True))
+        write(CARGO_TOML, m.with_patch(True))
         print("[patch] block activated: srdrums uses the local srutils.")
-    _, out = run(["cargo", "tree", "-i", "srui", "--depth", "0"], ROOT)
-    print(out)
-    if "srutils.git" in out:
-        raise Fail("cargo still takes srui from GitHub: check the [patch] path.")
+    if any("srutils.git" in out for out in tree(m.names)):
+        raise Fail("cargo still takes a crate from GitHub: check the [patch] paths.")
     print("Do not commit srdrums while the block is active: finish with `pin`.")
     return 0
 
 
 def cmd_pin(args):
-    text, dep, head, line = manifest()
-    repo = srutils_dir(line, args.srutils)
+    m = manifest()
+    repo = m.srutils_dir(args.srutils)
     if not (repo / ".git").exists():
         raise Fail(f"{repo} is not a git repository (use --srutils PATH).")
 
@@ -288,35 +339,37 @@ def cmd_pin(args):
 
     # ── srdrums: point to GitHub ──
     kind, value = ("tag", args.tag) if args.tag else ("rev", commit)
-    new_text = DEP_RE.sub(lambda m: f'{m.group("head")}{kind} = "{value}"{m.group("tail")}', text, count=1)
-    new_text = set_patch(new_text, False)
-    old_lock = read(CARGO_LOCK)
+    old_text = m.text
+    new_text = m.with_version(m.with_patch(False), kind, value)
+    old_lock = read(CARGO_LOCK) if CARGO_LOCK.exists() else None
     write(CARGO_TOML, new_text)
-    print(f"srdrums: srui {kind} = {value}, [patch] block commented out.")
+    print(f"srdrums: {', '.join(m.names)} at {kind} = {value}, [patch] block commented out.")
     try:
-        # `cargo fetch` resolves the new source and updates only srui in
-        # Cargo.lock (`cargo update -p srui` cannot: the lock still names the
-        # local copy, a different source).
+        # `cargo fetch` resolves the new source and updates only the srutils
+        # crates in Cargo.lock (`cargo update -p` cannot: the lock may still
+        # name the local copy, a different source).
         run(["cargo", "fetch"], ROOT)
-        _, out = run(["cargo", "tree", "-i", "srui", "--depth", "0"], ROOT)
-        print(out)
-        if f"{kind}={value}" not in out and value[:12] not in out:
-            raise Fail("cargo tree does not show srui from GitHub at the expected version.")
+        for out in tree(m.names):
+            if f"{kind}={value}" not in out:
+                raise Fail("cargo tree does not show the srutils crates from GitHub at the expected version.")
         if not args.no_test:
             run(["cargo", "test", "--workspace"], ROOT)
             print("  srdrums tests passed.")
     except Fail:
-        write(CARGO_TOML, text)
-        write(CARGO_LOCK, old_lock)
+        write(CARGO_TOML, old_text)
+        if old_lock is None:
+            CARGO_LOCK.unlink(missing_ok=True)
+        else:
+            write(CARGO_LOCK, old_lock)
         print("Restored Cargo.toml and Cargo.lock as they were.")
         raise
 
     print("\nNow, in srdrums (after the checks by hand, e.g. Cakewalk):")
     print("    git add -A")
     print("    git status")
-    print(f'    git commit -m "srui from srutils {value if args.tag else value[:12]}"')
+    print(f'    git commit -m "srutils {value if args.tag else value[:12]}"')
     if args.tag:
-        print(f'    git tag -a {args.tag} -m "srdrums with srui from srutils {args.tag}"')
+        print(f'    git tag -a {args.tag} -m "srdrums with srutils {args.tag}"')
         print(f"    git push && git push origin {args.tag}")
     else:
         print("    git push")
@@ -325,7 +378,7 @@ def cmd_pin(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--srutils", help="srutils folder (default: from the [patch] path)")
+    parser.add_argument("--srutils", help="srutils folder (default: from the [patch] paths)")
     parser.add_argument("--no-fetch", action="store_true", help="do not contact GitHub")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="checks, changes nothing")

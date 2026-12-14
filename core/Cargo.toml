@@ -19,3 +19,5 @@ toml.workspace = true
 # GuiContext and ParamSetter (tests/params.rs) are behind nice-plug's
 # `editor` feature since 0.4.
 nice-plug = { workspace = true, features = ["editor"] }
+# The id convention and its checks (tests/params.rs, 03/D27-C).
+srparams.workspace = true

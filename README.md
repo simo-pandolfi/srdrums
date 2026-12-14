@@ -62,18 +62,19 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 
 ## Build
 
-rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (the editor widgets and themes, crate
-`srui`) are private repositories: Cargo fetches them with the git command line (`.cargo/config.toml`).
+rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and
+themes, and `srparams`, the parameter id convention) are private repositories: Cargo fetches them with the git
+command line (`.cargo/config.toml`).
 
-### Working on srui together with the plugin
+### Working on srutils together with the plugin
 
-`srui` comes from srutils on GitHub: from a commit (`rev`) between milestones, from an annotated tag `v0.1.0-dev.N`
-at a milestone. `tools/srutils.py` (Python 3, standard library) keeps the two repositories in step, with srutils in a
+The crates of srutils come from GitHub, all at the same version: from a commit (`rev`) between milestones, from an
+annotated tag `v0.1.0-dev.N` at a milestone. `tools/srutils.py` (Python 3, standard library) keeps the two repositories in step, with srutils in a
 folder next to this one:
 
 ```
 python tools/srutils.py status          checks, changes nothing
-python tools/srutils.py local           use ../srutils/srui (the [patch] block of Cargo.toml)
+python tools/srutils.py local           use ../srutils (the [patch] block of Cargo.toml)
 python tools/srutils.py pin             srutils committed and pushed -> rev of its HEAD, tests
 python tools/srutils.py pin --tag v0.1.0-dev.N    the same at a milestone (annotated tag, pushed)
 ```

@@ -8,8 +8,8 @@
 //!   rs1978drums `examples/sequencer` (0 dB on a stem is its py78drums `GAIN`,
 //!   0 dB on the master is `MASTER_GAIN`); from [`LEVEL_MIN_DB`] (muted) to
 //!   [`LEVEL_MAX_DB`]; logarithmic smoothing, applied per sample.
-//! * Sequencer (02/D18-A, 02/D20-A): `seq_on` and the `group` and `rhythm`
-//!   positions, automatable; `tempo`, hidden from the host, used by the
+//! * Sequencer (02/D18-A, 02/D20-A): `seq.on` and the `seq.group` and
+//!   `seq.rhythm` positions, automatable; `seq.tempo`, hidden from the host, used by the
 //!   standalone only (the plugin follows the DAW's tempo). Group and rhythm
 //!   show their names, read from the rhythm library ([`RhythmNames`]).
 //! * Trimmers: not automatable, wiper position 0 to 1, no smoothing, applied
@@ -17,7 +17,12 @@
 //!   [`VR4_POT`](crate::engine::VR4_POT).
 //!
 //! The `#[id = "…"]` are a contract with the projects saved by the hosts: once
-//! released they never change (02/D5).
+//! released they never change (02/D5). They follow the convention of srparams
+//! (03/D27-C, D28): `module.name`, or `module[i].name` for a module with several
+//! instances, `i` from 1. The modules are the circuits of the drum machine:
+//! `pe78tonal[1..=5]` (BD, CL, LB, CD, HB, the order of
+//! [`TonalVoice`]), `pe78noise`; and `seq`, `master`. The field names below are
+//! the code's own and need not follow the ids.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
@@ -124,44 +129,44 @@ fn parse_slot(text: &str, names: &[&str], max: usize) -> Option<i32> {
 /// The parameters of the plugin.
 #[derive(Params)]
 pub struct DrumsParams {
-    #[id = "seq_on"]
+    #[id = "seq.on"]
     pub seq_on: BoolParam,
-    #[id = "group"]
+    #[id = "seq.group"]
     pub group: IntParam,
-    #[id = "rhythm"]
+    #[id = "seq.rhythm"]
     pub rhythm: IntParam,
-    #[id = "tempo"]
+    #[id = "seq.tempo"]
     pub tempo: FloatParam,
 
-    #[id = "master"]
+    #[id = "master.level"]
     pub master: FloatParam,
 
-    #[id = "lvl_bd"]
+    #[id = "pe78tonal[1].level"]
     pub lvl_bd: FloatParam,
-    #[id = "lvl_cl"]
+    #[id = "pe78tonal[2].level"]
     pub lvl_cl: FloatParam,
-    #[id = "lvl_lb"]
+    #[id = "pe78tonal[3].level"]
     pub lvl_lb: FloatParam,
-    #[id = "lvl_cd"]
+    #[id = "pe78tonal[4].level"]
     pub lvl_cd: FloatParam,
-    #[id = "lvl_hb"]
+    #[id = "pe78tonal[5].level"]
     pub lvl_hb: FloatParam,
-    #[id = "lvl_noise"]
+    #[id = "pe78noise.level"]
     pub lvl_noise: FloatParam,
 
-    #[id = "vr4_bd"]
+    #[id = "pe78tonal[1].vr4"]
     pub vr4_bd: FloatParam,
-    #[id = "vr4_cl"]
+    #[id = "pe78tonal[2].vr4"]
     pub vr4_cl: FloatParam,
-    #[id = "vr4_lb"]
+    #[id = "pe78tonal[3].vr4"]
     pub vr4_lb: FloatParam,
-    #[id = "vr4_cd"]
+    #[id = "pe78tonal[4].vr4"]
     pub vr4_cd: FloatParam,
-    #[id = "vr4_hb"]
+    #[id = "pe78tonal[5].vr4"]
     pub vr4_hb: FloatParam,
-    #[id = "vr8"]
+    #[id = "pe78noise.vr8"]
     pub vr8: FloatParam,
-    #[id = "vr9"]
+    #[id = "pe78noise.vr9"]
     pub vr9: FloatParam,
 }
 

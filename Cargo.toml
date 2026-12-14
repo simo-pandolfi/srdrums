@@ -27,14 +27,18 @@ nice-plug-egui = { version = "=0.6.0", default-features = false, features = ["op
 egui = { version = "=0.37.0", features = ["default_fonts"] }
 nice-plug-xtask = "=0.1.1"
 toml = "1.2"
-# Editor widgets and themes: srui of srutils, at an annotated tag (03/D3-A,
-# D17-A). Private repository: see .cargo/config.toml. srui pins the same
-# versions of nice-plug, nice-plug-egui and egui as this workspace: its API
-# uses their types, so they must stay equal.
-srui = { git = "https://github.com/simo-pandolfi/srutils.git", rev = "f78fa9f1dd6220e815e04036d53cdb05bbf939ca" }
+# Crates of srutils (private repository: see .cargo/config.toml), all at the
+# same version: a commit (rev) between milestones, an annotated tag at a
+# milestone (03/D17-A, D25-A). tools/srutils.py keeps them in step.
+# srui: editor widgets and themes; it pins the same versions of nice-plug,
+# nice-plug-egui and egui as this workspace (its API uses their types).
+# srparams: parameter keys and their id convention (03/D27-C).
+srui = { git = "https://github.com/simo-pandolfi/srutils.git", rev = "df23c41585af2e1b356ca7f6710ecf304860970e" }
+srparams = { git = "https://github.com/simo-pandolfi/srutils.git", rev = "df23c41585af2e1b356ca7f6710ecf304860970e" }
 
-# Development against a local copy of srutils (03/D18-A): uncomment, and
-# comment it again before committing. While it is active Cargo.lock shows srui
-# without a git source.
+# Development against a local copy of srutils (03/D18-A): `python
+# tools/srutils.py local` activates this block, `pin` comments it out again.
+# Never commit while it is active.
 # [patch."https://github.com/simo-pandolfi/srutils.git"]
 # srui = { path = "../srutils/srui" }
+# srparams = { path = "../srutils/srparams" }

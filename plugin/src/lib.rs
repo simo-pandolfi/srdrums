@@ -55,25 +55,31 @@ const EDITOR_SIZE: (f32, f32) = (620.0, 440.0);
 const COLUMN_WIDTH: f32 = EDITOR_SIZE.0 / EDITOR_COLUMNS.len() as f32;
 
 /// Editor columns: title and parameter ids, top to bottom. Hidden parameters
-/// (`tempo`) appear in the standalone only (02/D20-A).
+/// (`seq.tempo`) appear in the standalone only (02/D20-A).
 const EDITOR_COLUMNS: [(&str, &[&str]); 3] = [
-    ("Sequencer", &["seq_on", "group", "rhythm", "tempo"]),
+    ("Sequencer", &["seq.on", "seq.group", "seq.rhythm", "seq.tempo"]),
     (
         "Levels",
         &[
-            "master",
-            "lvl_bd",
-            "lvl_cl",
-            "lvl_lb",
-            "lvl_cd",
-            "lvl_hb",
-            "lvl_noise",
+            "master.level",
+            "pe78tonal[1].level",
+            "pe78tonal[2].level",
+            "pe78tonal[3].level",
+            "pe78tonal[4].level",
+            "pe78tonal[5].level",
+            "pe78noise.level",
         ],
     ),
     (
         "Trimmers",
         &[
-            "vr4_bd", "vr4_cl", "vr4_lb", "vr4_cd", "vr4_hb", "vr8", "vr9",
+            "pe78tonal[1].vr4",
+            "pe78tonal[2].vr4",
+            "pe78tonal[3].vr4",
+            "pe78tonal[4].vr4",
+            "pe78tonal[5].vr4",
+            "pe78noise.vr8",
+            "pe78noise.vr9",
         ],
     ),
 ];

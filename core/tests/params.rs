@@ -1,36 +1,42 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
 
-//! Parameters without a host: stable ids, defaults, flags, formatting, and
-//! values written through a `GuiContext` of our own (02/D3bis-A).
+//! Parameters without a host: stable ids in the convention of srparams,
+//! defaults, flags, formatting, and values written through a `GuiContext` of
+//! our own (02/D3bis-A), also by key (03/D27-C, D28).
 
 use std::sync::Arc;
 
 use nice_plug::context::gui::{GuiContext, GuiContextInner};
 use nice_plug::prelude::*;
+use rs1978drums::machine::TonalVoice;
 use srdrums_core::engine::{Levels, TrimmerPositions};
 use srdrums_core::params::DrumsParams;
+use srparams::convention::check_ids;
+use srparams::nice::NiceParamTable;
+use srparams::{ParamKey, ParamWriter};
 
 /// The ids, in declaration order. Changing one breaks the saved projects.
+/// Convention of srparams (03/D27-C, D28).
 const IDS: [&str; 18] = [
-    "seq_on",
-    "group",
-    "rhythm",
-    "tempo",
-    "master",
-    "lvl_bd",
-    "lvl_cl",
-    "lvl_lb",
-    "lvl_cd",
-    "lvl_hb",
-    "lvl_noise",
-    "vr4_bd",
-    "vr4_cl",
-    "vr4_lb",
-    "vr4_cd",
-    "vr4_hb",
-    "vr8",
-    "vr9",
+    "seq.on",
+    "seq.group",
+    "seq.rhythm",
+    "seq.tempo",
+    "master.level",
+    "pe78tonal[1].level",
+    "pe78tonal[2].level",
+    "pe78tonal[3].level",
+    "pe78tonal[4].level",
+    "pe78tonal[5].level",
+    "pe78noise.level",
+    "pe78tonal[1].vr4",
+    "pe78tonal[2].vr4",
+    "pe78tonal[3].vr4",
+    "pe78tonal[4].vr4",
+    "pe78tonal[5].vr4",
+    "pe78noise.vr8",
+    "pe78noise.vr9",
 ];
 
 #[test]
@@ -44,18 +50,63 @@ fn ids_are_stable() {
     assert_eq!(ids, IDS);
 }
 
+/// The ids follow the convention, without duplicates or 31-bit hash
+/// collisions (03/D27-C).
+#[test]
+fn ids_follow_the_convention() {
+    let ids: Vec<String> = DrumsParams::default()
+        .param_map()
+        .into_iter()
+        .map(|(id, _, _)| id)
+        .collect();
+    let problems = check_ids(ids.iter().map(String::as_str));
+    assert!(problems.is_empty(), "{problems:?}");
+}
+
+/// `pe78tonal[i]` is the tonal voice at position `i - 1` of the engine, in the
+/// order of `TonalVoice` (03/D28): writing a module's parameters by key moves
+/// that voice's level and trimmer, and no other.
+#[test]
+fn tonal_modules_are_the_engine_voices() {
+    for (n, voice) in TonalVoice::ALL.into_iter().enumerate() {
+        let position = voice as usize;
+        let params = Arc::new(DrumsParams::default());
+        let table = NiceParamTable::new(params.clone()).unwrap();
+        let ctx = own_context();
+        let setter = ctx.param_setter();
+        let access = table.access(&setter);
+        let index = n as u8 + 1;
+
+        let vr4 = ParamKey::new("pe78tonal", index, "vr4").unwrap();
+        assert_eq!(vr4.array_position(), Some(position));
+        access.set_once(table.get(&vr4).unwrap(), 0.25);
+        let mut expected = TrimmerPositions::default();
+        expected.vr4[position] = 0.25;
+        assert_eq!(params.trimmer_positions(), expected, "{vr4}");
+
+        let level = ParamKey::new("pe78tonal", index, "level").unwrap();
+        access.set_once(table.get(&level).unwrap(), 0.0);
+        for (_, ptr, _) in params.param_map() {
+            unsafe { ptr._internal_update_smoother(48_000.0, true) };
+        }
+        let stems = params.next_levels().stems;
+        for (i, gain) in stems.into_iter().enumerate() {
+            assert_eq!(gain == 1.0, i != position, "{level}: {stems:?}");
+        }
+    }
+}
+
 #[test]
 fn levels_and_sequencer_are_automatable_trimmers_and_tempo_are_not() {
     let params = DrumsParams::default();
     for (id, ptr, _) in params.param_map() {
         let flags = unsafe { ptr.flags() };
         let automatable = !flags.contains(ParamFlags::NON_AUTOMATABLE);
-        let expect = id == "master"
-            || id.starts_with("lvl_")
-            || ["seq_on", "group", "rhythm"].contains(&id.as_str());
+        let expect = id.ends_with(".level")
+            || ["seq.on", "seq.group", "seq.rhythm"].contains(&id.as_str());
         assert_eq!(automatable, expect, "{id}");
         // Only the tempo is hidden from the host (02/D20-A).
-        assert_eq!(flags.contains(ParamFlags::HIDDEN), id == "tempo", "{id}");
+        assert_eq!(flags.contains(ParamFlags::HIDDEN), id == "seq.tempo", "{id}");
     }
 }
 
