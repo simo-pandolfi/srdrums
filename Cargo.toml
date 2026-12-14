@@ -31,7 +31,7 @@ toml = "1.2"
 # D17-A). Private repository: see .cargo/config.toml. srui pins the same
 # versions of nice-plug, nice-plug-egui and egui as this workspace: its API
 # uses their types, so they must stay equal.
-srui = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.1" }
+srui = { git = "https://github.com/simo-pandolfi/srutils.git", rev = "f78fa9f1dd6220e815e04036d53cdb05bbf939ca" }
 
 # Development against a local copy of srutils (03/D18-A): uncomment, and
 # comment it again before committing. While it is active Cargo.lock shows srui

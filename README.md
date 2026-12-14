@@ -63,9 +63,29 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 ## Build
 
 rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (the editor widgets and themes, crate
-`srui`) are private repositories: Cargo fetches them with the git command line (`.cargo/config.toml`). To work on
-`srui` together with the plugin, uncomment the `[patch]` block at the end of `Cargo.toml` (a copy of srutils next to
-this folder) and comment it again before committing.
+`srui`) are private repositories: Cargo fetches them with the git command line (`.cargo/config.toml`).
+
+### Working on srui together with the plugin
+
+`srui` comes from srutils on GitHub: from a commit (`rev`) between milestones, from an annotated tag `v0.1.0-dev.N`
+at a milestone. `tools/srutils.py` (Python 3, standard library) keeps the two repositories in step, with srutils in a
+folder next to this one:
+
+```
+python tools/srutils.py status          checks, changes nothing
+python tools/srutils.py local           use ../srutils/srui (the [patch] block of Cargo.toml)
+python tools/srutils.py pin             srutils committed and pushed -> rev of its HEAD, tests
+python tools/srutils.py pin --tag v0.1.0-dev.N    the same at a milestone (annotated tag, pushed)
+```
+
+The sequence:
+
+1. `local`, then change srutils and srdrums until both work (`cargo test --workspace` in each, checks by hand).
+2. In srutils: commit and push (at a milestone also `git tag -a v0.1.0-dev.N` and `git push origin v0.1.0-dev.N`).
+3. `pin` (or `pin --tag v0.1.0-dev.N`): it stops if srutils is not committed, pushed or tested, and restores
+   `Cargo.toml` and `Cargo.lock` if srdrums does not build or pass its tests.
+4. Commit srdrums with the commands `pin` prints. Never commit srdrums while the `[patch]` block is active:
+   `status` says so.
 
 ```
 cargo test --workspace

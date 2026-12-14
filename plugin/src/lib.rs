@@ -34,10 +34,11 @@ use srdrums_core::params::{DrumsParams, RhythmNames};
 use srdrums_core::rhythms::Library;
 use srdrums_core::sequencer::{BlockInput, Sequencer};
 use srdrums_core::triggers::GateGenerator;
-use srui::egui::slider::slider_horizontal;
-use srui::egui::style::WidgetStyles;
-use srui::egui::switch::{bool_switch, param_switch};
-use srui::egui::theme::{Theme, ThemeKind};
+use srui::egui::slider::render_slider_horizontal_core;
+use srui::egui::slot_style::SlotStyle;
+use srui::egui::switch::{render_bool_switch, render_switch_double};
+use srui::egui::theme::{Theme, ThemeKind, ThemeRole};
+use srui::ui::{RenderableLabelMode, WidgetDimension};
 
 /// Sample rate of the engine built in `default()`, before the host gives its
 /// own in `activate()`.
@@ -46,6 +47,12 @@ const DEFAULT_SAMPLE_RATE: f64 = 48_000.0;
 /// Editor window size (logical points): three columns of at most 7
 /// parameters.
 const EDITOR_SIZE: (f32, f32) = (620.0, 440.0);
+
+/// Width of an editor column, for the slot metrics of srui. The editor draws
+/// the labels itself and gives each widget the whole column (the slider
+/// alone, `render_slider_horizontal_core`), so only the colors of the style
+/// depend on it today.
+const COLUMN_WIDTH: f32 = EDITOR_SIZE.0 / EDITOR_COLUMNS.len() as f32;
 
 /// Editor columns: title and parameter ids, top to bottom. Hidden parameters
 /// (`tempo`) appear in the standalone only (02/D20-A).
@@ -251,7 +258,8 @@ pub struct DrumsEditor {
     gui: Option<GuiContext>,
     /// The theme chosen with the switch.
     theme: Theme,
-    styles: WidgetStyles,
+    /// Widget styles of the theme (srui, 03/D23-A).
+    style: SlotStyle,
     /// The window's egui context has the theme applied (false after `build()`:
     /// each opening has a new context).
     applied: bool,
@@ -263,7 +271,7 @@ impl DrumsEditor {
         Self {
             params,
             gui: None,
-            styles: WidgetStyles::new(&theme),
+            style: SlotStyle::from_theme(&theme, COLUMN_WIDTH),
             theme,
             applied: false,
         }
@@ -271,7 +279,7 @@ impl DrumsEditor {
 
     fn set_theme(&mut self, kind: ThemeKind) {
         self.theme = Theme::from_kind(kind);
-        self.styles = WidgetStyles::new(&self.theme);
+        self.style = SlotStyle::from_theme(&self.theme, COLUMN_WIDTH);
         self.applied = false;
     }
 }
@@ -299,7 +307,15 @@ impl NiceEguiApp for DrumsEditor {
         ui.horizontal(|ui| {
             ui.heading(Drums::NAME);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                bool_switch(ui, &mut light, "Dark", "Light", 120.0, &self.styles.switch);
+                render_bool_switch(
+                    ui,
+                    &mut light,
+                    "Dark",
+                    "Light",
+                    120.0,
+                    &self.style.widgets(ThemeRole::Main).switch,
+                    WidgetDimension::Regular,
+                );
             });
         });
         let kind = if light {
@@ -318,8 +334,8 @@ impl NiceEguiApp for DrumsEditor {
         let setter = gui.param_setter();
         let standalone = gui.plugin_api() == PluginApi::Standalone;
         let map = self.params.param_map();
-        let styles = &self.styles;
-        let label_color = self.theme.label;
+        let widgets = self.style.widgets(ThemeRole::Main);
+        let label_color = widgets.slider.label_color;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -344,42 +360,45 @@ impl NiceEguiApp for DrumsEditor {
                             unsafe {
                                 match *ptr {
                                     ParamPtr::BoolParam(p) => {
-                                        param_switch(
+                                        render_switch_double(
                                             ui,
-                                            &*p,
-                                            &setter,
+                                            name,
                                             "Off",
                                             "On",
                                             width,
-                                            &styles.switch,
+                                            &*p,
+                                            &setter,
+                                            &widgets.switch,
+                                            WidgetDimension::Regular,
+                                            RenderableLabelMode::Hidden,
                                         );
                                     }
                                     ParamPtr::FloatParam(p) => {
-                                        slider_horizontal(
+                                        render_slider_horizontal_core(
                                             ui,
                                             &*p,
                                             &setter,
-                                            &styles.slider,
+                                            &widgets.slider,
                                             width,
                                             false,
                                         );
                                     }
                                     ParamPtr::IntParam(p) => {
-                                        slider_horizontal(
+                                        render_slider_horizontal_core(
                                             ui,
                                             &*p,
                                             &setter,
-                                            &styles.slider,
+                                            &widgets.slider,
                                             width,
                                             false,
                                         );
                                     }
                                     ParamPtr::EnumParam(p) => {
-                                        slider_horizontal(
+                                        render_slider_horizontal_core(
                                             ui,
                                             &*p,
                                             &setter,
-                                            &styles.slider,
+                                            &widgets.slider,
                                             width,
                                             false,
                                         );
