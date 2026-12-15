@@ -35,6 +35,8 @@ nice-plug = { workspace = true, features = ["editor", "vst3", "tracing-subscribe
 nice-plug-egui.workspace = true
 # Editor widgets and theme (02/D24-A, D25-A).
 srui.workspace = true
+# The editor finds the parameters by key (03/D32-A).
+srparams.workspace = true
 # Fonts for the editor text (nice-plug-egui does not enable them).
 egui.workspace = true
 

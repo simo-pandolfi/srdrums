@@ -18,6 +18,9 @@ First version, in development: not released, the development tags are pre-releas
   `#[derive(SrParams)]` of srutils' `srparams`: the ids come from the module and field names (unchanged from the
   previous entry), the code refers to parameters through keys checked by the compiler. In the host, the parameters
   are grouped by module (Sequencer, Master, BD, CL, LB, CD, HB, Noise) and listed module by module.
+- The editor finds its parameters by key: the columns are written with the generated keys (a wrong name does not
+  compile), resolved once when the editor is created, and each parameter is drawn by srui's `render_param`. No
+  `param_map()` and no `unsafe` per frame in the editor; same look.
 
 ### Added
 

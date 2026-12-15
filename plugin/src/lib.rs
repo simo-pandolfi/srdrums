@@ -30,15 +30,17 @@ use nice_plug_egui::{
 };
 use srdrums_core::engine::Engine;
 use srdrums_core::notemap::NoteMap;
-use srdrums_core::params::{DrumsParams, RhythmNames};
+use srdrums_core::params::{DrumsParams, Master, Pe78Noise, Pe78Tonal, RhythmNames, Seq};
 use srdrums_core::rhythms::Library;
 use srdrums_core::sequencer::{BlockInput, Sequencer};
 use srdrums_core::triggers::GateGenerator;
-use srui::egui::slider::render_slider_horizontal_core;
+use srparams::nice::NiceParamTable;
+use srparams::{ParamReader, ParamRef, StaticKey};
+use srui::egui::param::render_param;
 use srui::egui::slot_style::SlotStyle;
-use srui::egui::switch::{render_bool_switch, render_switch_double};
+use srui::egui::switch::render_bool_switch;
 use srui::egui::theme::{Theme, ThemeKind, ThemeRole};
-use srui::ui::{RenderableLabelMode, WidgetDimension};
+use srui::ui::{ParamItem, ParamRenderType, RenderableLabelMode, WidgetDimension};
 
 /// Sample rate of the engine built in `default()`, before the host gives its
 /// own in `activate()`.
@@ -54,38 +56,52 @@ const EDITOR_SIZE: (f32, f32) = (620.0, 440.0);
 /// depend on it today.
 const COLUMN_WIDTH: f32 = EDITOR_SIZE.0 / EDITOR_COLUMNS.len() as f32;
 
-/// Editor columns: title and parameter ids, top to bottom. Hidden parameters
-/// (`seq.tempo`) appear in the standalone only (02/D20-A).
-const EDITOR_COLUMNS: [(&str, &[&str]); 3] = [
+/// Editor columns: title and parameters, top to bottom, by keys the compiler
+/// checks (03/D35-A, D32-A). Hidden parameters (`seq.tempo`) appear in the
+/// standalone only (02/D20-A).
+const EDITOR_COLUMNS: [(&str, &[ParamItem]); 3] = [
     (
         "Sequencer",
-        &["seq.on", "seq.group", "seq.rhythm", "seq.tempo"],
+        &[
+            ParamItem::new(
+                DrumsParams::SEQ.param(Seq::ON),
+                ParamRenderType::DoubleSwitch,
+            ),
+            slider(DrumsParams::SEQ.param(Seq::GROUP)),
+            slider(DrumsParams::SEQ.param(Seq::RHYTHM)),
+            slider(DrumsParams::SEQ.param(Seq::TEMPO)),
+        ],
     ),
     (
         "Levels",
         &[
-            "master.level",
-            "pe78tonal[1].level",
-            "pe78tonal[2].level",
-            "pe78tonal[3].level",
-            "pe78tonal[4].level",
-            "pe78tonal[5].level",
-            "pe78noise.level",
+            slider(DrumsParams::MASTER.param(Master::LEVEL)),
+            slider(DrumsParams::PE78TONAL.at(1).param(Pe78Tonal::LEVEL)),
+            slider(DrumsParams::PE78TONAL.at(2).param(Pe78Tonal::LEVEL)),
+            slider(DrumsParams::PE78TONAL.at(3).param(Pe78Tonal::LEVEL)),
+            slider(DrumsParams::PE78TONAL.at(4).param(Pe78Tonal::LEVEL)),
+            slider(DrumsParams::PE78TONAL.at(5).param(Pe78Tonal::LEVEL)),
+            slider(DrumsParams::PE78NOISE.param(Pe78Noise::LEVEL)),
         ],
     ),
     (
         "Trimmers",
         &[
-            "pe78tonal[1].vr4",
-            "pe78tonal[2].vr4",
-            "pe78tonal[3].vr4",
-            "pe78tonal[4].vr4",
-            "pe78tonal[5].vr4",
-            "pe78noise.vr8",
-            "pe78noise.vr9",
+            slider(DrumsParams::PE78TONAL.at(1).param(Pe78Tonal::VR4)),
+            slider(DrumsParams::PE78TONAL.at(2).param(Pe78Tonal::VR4)),
+            slider(DrumsParams::PE78TONAL.at(3).param(Pe78Tonal::VR4)),
+            slider(DrumsParams::PE78TONAL.at(4).param(Pe78Tonal::VR4)),
+            slider(DrumsParams::PE78TONAL.at(5).param(Pe78Tonal::VR4)),
+            slider(DrumsParams::PE78NOISE.param(Pe78Noise::VR8)),
+            slider(DrumsParams::PE78NOISE.param(Pe78Noise::VR9)),
         ],
     ),
 ];
+
+/// A parameter of the editor drawn as a horizontal slider.
+const fn slider(key: StaticKey) -> ParamItem {
+    ParamItem::new(key, ParamRenderType::SliderHorizontal)
+}
 
 /// The plugin.
 pub struct Drums {
@@ -169,7 +185,7 @@ impl Plugin for Drums {
             self.editor_state.clone(),
             RepaintNotifier::new(),
             EguiNiceSettings::default(),
-            DrumsEditor::new(self.params.clone()),
+            DrumsEditor::new(self.params.clone())?,
         )
     }
 
@@ -256,13 +272,17 @@ impl Plugin for Drums {
     }
 }
 
-/// The editor: three columns of parameters, written through the host's
-/// `GuiContext` (02/D11, D20-A: hidden parameters, i.e. `tempo`, in the
-/// standalone only). Widgets of srui (02/D24-A, D25-A): a switch for the
-/// boolean parameter, a slider for the others; a light/dark switch kept in
-/// the editor's memory only, dark when the plugin is created (02/D26-C).
+/// The editor: three columns of parameters, found by key in a
+/// `NiceParamTable` and drawn by srui's `render_param` (03/D32-A), written
+/// through the host's `GuiContext` (02/D11, D20-A: hidden parameters, i.e.
+/// `seq.tempo`, in the standalone only). A switch for the boolean parameter, a
+/// slider for the others; a light/dark switch kept in the editor's memory
+/// only, dark when the plugin is created (02/D26-C).
 pub struct DrumsEditor {
-    params: Arc<DrumsParams>,
+    /// The parameters by key; it keeps them alive.
+    table: NiceParamTable,
+    /// `EDITOR_COLUMNS` resolved once: title, parameters and how to draw them.
+    columns: Vec<(&'static str, Vec<(ParamRef, ParamRenderType)>)>,
     /// Given by `build()` when the window opens, dropped when it closes.
     gui: Option<GuiContext>,
     /// The theme chosen with the switch.
@@ -275,15 +295,26 @@ pub struct DrumsEditor {
 }
 
 impl DrumsEditor {
-    fn new(params: Arc<DrumsParams>) -> Self {
+    /// `None` if the ids of `params` are not a valid table (impossible with
+    /// `#[derive(SrParams)]`; `tests/params.rs` checks them).
+    fn new(params: Arc<DrumsParams>) -> Option<Self> {
+        let table = match NiceParamTable::new(params) {
+            Ok(table) => table,
+            Err(e) => {
+                nice_error!("editor: parameter table: {e:?}");
+                return None;
+            }
+        };
+        let columns = resolve_columns(&table);
         let theme = Theme::dark();
-        Self {
-            params,
+        Some(Self {
+            table,
+            columns,
             gui: None,
             style: SlotStyle::from_theme(&theme, COLUMN_WIDTH),
             theme,
             applied: false,
-        }
+        })
     }
 
     fn set_theme(&mut self, kind: ThemeKind) {
@@ -342,78 +373,33 @@ impl NiceEguiApp for DrumsEditor {
         };
         let setter = gui.param_setter();
         let standalone = gui.plugin_api() == PluginApi::Standalone;
-        let map = self.params.param_map();
         let widgets = self.style.widgets(ThemeRole::Main);
         let label_color = widgets.slider.label_color;
+        let table = &self.table;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.columns(EDITOR_COLUMNS.len(), |columns| {
-                    for (ui, (title, ids)) in columns.iter_mut().zip(EDITOR_COLUMNS) {
-                        ui.strong(title);
+                ui.columns(self.columns.len(), |columns| {
+                    for (ui, (title, items)) in columns.iter_mut().zip(&self.columns) {
+                        ui.strong(*title);
                         ui.add_space(4.0);
-                        for id in ids {
-                            let Some((_, ptr, _)) = map.iter().find(|(i, _, _)| i == id) else {
-                                continue;
-                            };
-                            // SAFETY: the pointers of `param_map` live as long as
-                            // `params`, held by this editor.
-                            let flags = unsafe { ptr.flags() };
-                            if flags.contains(ParamFlags::HIDDEN) && !standalone {
+                        for &(p, render) in items {
+                            if table.is_hidden(p) && !standalone {
                                 continue;
                             }
-                            let name = unsafe { ptr.name() };
-                            ui.label(egui::RichText::new(name).color(label_color));
+                            ui.label(egui::RichText::new(table.name(p)).color(label_color));
                             let width = ui.available_width();
-                            // SAFETY: as above.
-                            unsafe {
-                                match *ptr {
-                                    ParamPtr::BoolParam(p) => {
-                                        render_switch_double(
-                                            ui,
-                                            name,
-                                            "Off",
-                                            "On",
-                                            width,
-                                            &*p,
-                                            &setter,
-                                            &widgets.switch,
-                                            WidgetDimension::Regular,
-                                            RenderableLabelMode::Hidden,
-                                        );
-                                    }
-                                    ParamPtr::FloatParam(p) => {
-                                        render_slider_horizontal_core(
-                                            ui,
-                                            &*p,
-                                            &setter,
-                                            &widgets.slider,
-                                            width,
-                                            false,
-                                        );
-                                    }
-                                    ParamPtr::IntParam(p) => {
-                                        render_slider_horizontal_core(
-                                            ui,
-                                            &*p,
-                                            &setter,
-                                            &widgets.slider,
-                                            width,
-                                            false,
-                                        );
-                                    }
-                                    ParamPtr::EnumParam(p) => {
-                                        render_slider_horizontal_core(
-                                            ui,
-                                            &*p,
-                                            &setter,
-                                            &widgets.slider,
-                                            width,
-                                            false,
-                                        );
-                                    }
-                                }
-                            }
+                            render_param(
+                                ui,
+                                table,
+                                p,
+                                render,
+                                &setter,
+                                widgets,
+                                width,
+                                WidgetDimension::Regular,
+                                RenderableLabelMode::Hidden,
+                            );
                             ui.add_space(4.0);
                         }
                     }
@@ -424,6 +410,29 @@ impl NiceEguiApp for DrumsEditor {
     fn editor_closed(&mut self) {
         self.gui = None;
     }
+}
+
+/// `EDITOR_COLUMNS` with their keys looked up in `table`; a key not found is
+/// logged and left out (impossible while the keys are the generated constants).
+fn resolve_columns(
+    table: &NiceParamTable,
+) -> Vec<(&'static str, Vec<(ParamRef, ParamRenderType)>)> {
+    EDITOR_COLUMNS
+        .iter()
+        .map(|&(title, items)| {
+            let refs = items
+                .iter()
+                .filter_map(|item| {
+                    let p = table.get(&item.key.to_key());
+                    if p.is_none() {
+                        nice_error!("editor: no parameter {}", item.key);
+                    }
+                    p.map(|p| (p, item.render))
+                })
+                .collect();
+            (title, refs)
+        })
+        .collect()
 }
 
 /// Name of the folder of the user files, under the user's configuration
@@ -601,13 +610,14 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Every parameter is in exactly one editor column.
+    /// Every parameter is in exactly one editor column, and every column item
+    /// is found in the table.
     #[test]
     fn editor_columns_hold_every_parameter_once() {
-        let params = DrumsParams::default();
-        let mut ids: Vec<&str> = EDITOR_COLUMNS
+        let params = Arc::new(DrumsParams::default());
+        let mut ids: Vec<String> = EDITOR_COLUMNS
             .iter()
-            .flat_map(|(_, ids)| ids.iter().copied())
+            .flat_map(|(_, items)| items.iter().map(|item| item.key.to_id()))
             .collect();
         let mut all: Vec<String> = params
             .param_map()
@@ -617,5 +627,10 @@ mod tests {
         ids.sort_unstable();
         all.sort_unstable();
         assert_eq!(ids, all);
+
+        let table = NiceParamTable::new(params).unwrap();
+        let columns = resolve_columns(&table);
+        let found: usize = columns.iter().map(|(_, refs)| refs.len()).sum();
+        assert_eq!(found, all.len());
     }
 }
