@@ -2581,7 +2581,7 @@ dependencies = [
 [[package]]
 name = "srparams"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=1767f9743e96a439685fdc425073c94f34e41831#1767f9743e96a439685fdc425073c94f34e41831"
+source = "git+https://github.com/simo-pandolfi/srutils.git?tag=v0.1.0-dev.2#1767f9743e96a439685fdc425073c94f34e41831"
 dependencies = [
  "nice-plug",
  "srparams-derive",
@@ -2590,7 +2590,7 @@ dependencies = [
 [[package]]
 name = "srparams-derive"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=1767f9743e96a439685fdc425073c94f34e41831#1767f9743e96a439685fdc425073c94f34e41831"
+source = "git+https://github.com/simo-pandolfi/srutils.git?tag=v0.1.0-dev.2#1767f9743e96a439685fdc425073c94f34e41831"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2600,7 +2600,7 @@ dependencies = [
 [[package]]
 name = "srui"
 version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/srutils.git?rev=1767f9743e96a439685fdc425073c94f34e41831#1767f9743e96a439685fdc425073c94f34e41831"
+source = "git+https://github.com/simo-pandolfi/srutils.git?tag=v0.1.0-dev.2#1767f9743e96a439685fdc425073c94f34e41831"
 dependencies = [
  "egui",
  "nice-plug",
