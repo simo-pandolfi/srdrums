@@ -3,15 +3,56 @@
 The drum machine published in *Practical Electronics*, January 1978, as a CLAP/VST3 plugin and a standalone
 application, built with nice-plug on the [rs1978drums](https://github.com/simo-pandolfi/rs1978drums) library.
 
-Versions: `CHANGELOG.md`. 18 parameters, saved in the DAW project, in an editor with three columns and a
-light/dark switch:
+Versions: `CHANGELOG.md`. 18 parameters, saved in the DAW project, in an editor with two slots and a light/dark
+switch:
 
-- **Sequencer**: on/off, rhythm group and rhythm (automatable); tempo in the standalone only.
-- **Levels**: master and the six stems (bass drum, claves, low bongo, conga, high bongo, noise), automatable.
-- **Trimmers**: VR4 of the five tonal voices, VR8, VR9 (saved, not automatable).
+- **Sequencer**: on/off, rhythm group and rhythm, a button for each one of the library (automatable); tempo in
+  the standalone only.
+- **Sound**, levels: the six stems (bass drum, claves, low bongo, conga, high bongo, noise) and master, automatable.
+- **Sound**, trimmers (saved, not automatable): decay of the five tonal voices (VR4); level of the noise source, before
+  the noise voices (VR8); snare against cymbals and maracas (VR9).
 
 MIDI notes play the nine instruments; the sequencer plays the rhythm groups on the DAW's transport. Output: stereo
 (L = R) or mono, no input.
+
+## Editor layout
+
+The slots are described by `plugin/layout.toml`, included in the program. The optional file
+`%APPDATA%\DIY 1978 Drums\layout.toml` (`$XDG_CONFIG_HOME` or `~/.config` elsewhere), in the same format, changes it:
+a slot replaces the one with the same name or is added; views, if there are any, replace all of them. The file is
+read when the editor window opens. A wrong file is ignored with a warning in the log; a parameter that does not
+exist is left out. The items `{ type = "Custom", name = "seq.group" }` and `"seq.rhythm"` are the buttons of the
+groups and of the rhythms. For example, only the decay of the first two voices, as sliders:
+
+```toml
+[[slots]]
+name = "sound"
+title = "Decay"
+items = [
+  { type = "Param", param = "pe78tonal[1].vr4", render = "SliderHorizontal", label = "BD" },
+  { type = "Param", param = "pe78tonal[2].vr4", render = "SliderHorizontal", label = "CL" },
+]
+```
+
+## In a terminal
+
+```
+cargo run --release -p srdrums-tui
+cargo run --release -p srdrums-tui -- --help      audio and MIDI options, those of srdrums-app
+```
+
+| Key | |
+|---|---|
+| Tab, Shift+Tab | next and previous slot |
+| ↑ ↓ | parameter |
+| ← →, or + and - | value; with Shift a smaller step (also `*` and `_`) |
+| Enter | on/off |
+| 0 | default value |
+| Esc, Ctrl+C | quit |
+
+80 columns and 24 rows are enough. The layout is `tui/layout.toml`, changed by the optional file `layout_tui.toml` in
+the user's folder, with the rules of `layout.toml`. The log is in the file `srdrums-tui.log` of the temporary folder,
+or where the variable `NICE_LOG` says.
 
 ## MIDI notes
 
@@ -58,6 +99,7 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 |---|---|
 | `core` (`srdrums-core`) | Parameters (`Params`, the single definition) and the engine that drives `rs1978drums::machine::Machine`. Depends on `nice-plug` without default features. |
 | `plugin` (`srdrums`) | The nice-plug container: `Plugin`, CLAP and VST3 export, standalone binary `srdrums-app`. |
+| `tui` (`srdrums-tui`) | The same plugin in a terminal, with audio and MIDI of nice-plug's standalone wrapper. |
 | `xtask` | `cargo xtask bundle` (nice-plug-xtask). |
 
 ## Build

@@ -1,0 +1,19 @@
+[package]
+name = "srdrums-tui"
+description = "DIY 1978 Drums in a terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+srdrums-core = { path = "../core" }
+# The plugin with the terminal in place of the window; audio and MIDI are those
+# of nice-plug's standalone wrapper (03/D11).
+srdrums = { path = "../plugin", features = ["standalone"] }
+nice-plug = { workspace = true, features = ["editor", "standalone"] }
+srui = { workspace = true, features = ["tui"] }
+srparams.workspace = true
+ratatui = "0.30"

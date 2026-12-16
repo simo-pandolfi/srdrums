@@ -21,6 +21,10 @@ First version, in development: not released, the development tags are pre-releas
 - The editor finds its parameters by key: the columns are written with the generated keys (a wrong name does not
   compile), resolved once when the editor is created, and each parameter is drawn by srui's `render_param`. No
   `param_map()` and no `unsafe` per frame in the editor; same look.
+- The editor is a view of `srui` described by a layout file instead of columns written in the code: two slots,
+  Sequencer and Sound; in the second one the mixer stands beside the master, the decay trimmers beside those of the
+  noise. Group and rhythm are buttons, only those of the
+  library: no more empty positions to go through. Window 780 × 400 (it was 620 × 440).
 
 ### Added
 
@@ -32,6 +36,10 @@ First version, in development: not released, the development tags are pre-releas
   and VR9 (`pe78noise.vr8`, `pe78noise.vr9`; position 0…1, not automatable).
 - Editor in three columns (Sequencer, Levels, Trimmers) with the widgets of `srui`: a slider for each parameter, an
   Off/On switch for the sequencer, a light/dark switch (kept while the plugin is loaded, dark at start).
+- Editor layout in `plugin/layout.toml`, included in the program; partial override in
+  `%APPDATA%\DIY 1978 Drums\layout.toml`, read when the window opens.
+- `srdrums-tui`: the drum machine in a terminal, with the parameters, the audio and the MIDI of the standalone and the
+  views of `srui::tui`. The plugin takes its user interface as a type (`Frontend`); window, ids and sound do not change.
 - `srui`: common egui UI crate (pre-study of the library shared with srsynth): Oklch themes, light and dark, derived
   from one accent hue; horizontal slider and two-state switch for any parameter, adapted from srsynth.
 - MIDI notes: General MIDI percussion map, fixed 20 ms gates at the note's sample; partial override in
@@ -45,6 +53,8 @@ First version, in development: not released, the development tags are pre-releas
 
 - Host gestures from the editor: with nice-plug-egui 0.6.0's `ParamSlider`, a click without moving left its gesture
   open and the next slider wrote values outside any gesture (warnings in debug builds); `srui`'s slider does not.
+- The window has the background of the theme instead of black, and margins around its contents.
+- Light/dark switch: its two texts were swapped, "Light" beside the dark position.
 - Rhythm group and rhythm can be dragged slowly (a stepped parameter no longer loses small mouse moves).
 
 ### Known issues

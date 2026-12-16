@@ -1,0 +1,53 @@
+# srdrums - DIY 1978 Drums
+# Copyright (c) 2026 Simone Pandolfi
+#
+# Layout of the editor (03/D39-A: slots by function), included in the program.
+# `layout.toml` in the user's folder can replace slots by name, add slots and
+# replace the views; README.md, "Editor layout".
+
+default_view = "Main"
+
+[[slots]]
+name = "sequencer"
+title = "Sequencer"
+width_units = 1.4
+items = [
+  { type = "Param", param = "seq.on", render = "DoubleSwitch", label = "Run" },
+  # Hidden from the host: shown in the standalone only.
+  { type = "Param", param = "seq.tempo", render = "SliderHorizontal", label = "Tempo" },
+  # A button for each group, and for each rhythm of the group, of the library
+  # (`NAMED_VALUES` in src/editor.rs).
+  { type = "SubSection", text = "Group" },
+  { type = "Custom", name = "seq.group" },
+  { type = "SubSection", text = "Rhythm" },
+  { type = "Custom", name = "seq.rhythm" },
+]
+
+[[slots]]
+name = "sound"
+title = "Sound"
+width_units = 2.6
+items = [
+  { type = "SubSection", text = "Mixer", width_units = 2.4 },
+  { type = "Param", param = "pe78tonal[1].level", render = "SliderVertical", label = "BD" },
+  { type = "Param", param = "pe78tonal[2].level", render = "SliderVertical", label = "CL" },
+  { type = "Param", param = "pe78tonal[3].level", render = "SliderVertical", label = "LB" },
+  { type = "Param", param = "pe78tonal[4].level", render = "SliderVertical", label = "CD" },
+  { type = "Param", param = "pe78tonal[5].level", render = "SliderVertical", label = "HB" },
+  { type = "Param", param = "pe78noise.level", render = "SliderVertical", label = "Noise" },
+  { type = "SubSection", text = "Master", beside = true },
+  { type = "Param", param = "master.level", render = "KnobLarge", label = "Master", label_mode = "Hidden" },
+  { type = "SubSection", text = "Decay (VR4)", width_units = 2.4 },
+  { type = "Param", param = "pe78tonal[1].vr4", render = "KnobSmall", label = "BD" },
+  { type = "Param", param = "pe78tonal[2].vr4", render = "KnobSmall", label = "CL" },
+  { type = "Param", param = "pe78tonal[3].vr4", render = "KnobSmall", label = "LB" },
+  { type = "Param", param = "pe78tonal[4].vr4", render = "KnobSmall", label = "CD" },
+  { type = "Param", param = "pe78tonal[5].vr4", render = "KnobSmall", label = "HB" },
+  { type = "SubSection", text = "Noise (VR8, VR9)", beside = true },
+  { type = "Param", param = "pe78noise.vr8", render = "KnobSmall", label = "Source" },
+  { type = "Param", param = "pe78noise.vr9", render = "KnobSmall", label = "Snare bal" },
+]
+
+[[views]]
+name = "Main"
+slots = ["sequencer", "sound"]
