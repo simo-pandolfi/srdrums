@@ -35,6 +35,7 @@ toml = "1.2"
 # srparams: parameter keys and their id convention (03/D27-C).
 srui = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
 srparams = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
+srmidi = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
 
 # Development against a local copy of srutils (03/D18-A): `python
 # tools/srutils.py local` activates this block, `pin` comments it out again.
@@ -42,3 +43,4 @@ srparams = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0
 [patch."https://github.com/simo-pandolfi/srutils.git"]
 srui = { path = "../srutils/srui" }
 srparams = { path = "../srutils/srparams" }
+srmidi = { path = "../srutils/srmidi" }

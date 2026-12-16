@@ -3363,12 +3363,14 @@ dependencies = [
 name = "srdrums"
 version = "0.1.0"
 dependencies = [
+ "crossbeam-queue",
  "egui",
  "nice-assert-no-alloc",
  "nice-plug",
  "nice-plug-egui",
  "rs1978drums",
  "srdrums-core",
+ "srmidi",
  "srparams",
  "srui",
 ]
@@ -3393,6 +3395,16 @@ dependencies = [
  "srdrums-core",
  "srparams",
  "srui",
+]
+
+[[package]]
+name = "srmidi"
+version = "0.1.0"
+dependencies = [
+ "midir",
+ "serde",
+ "srparams",
+ "toml",
 ]
 
 [[package]]

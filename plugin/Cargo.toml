@@ -27,7 +27,7 @@ default = []
 # Enabled only for the standalone build: a build with this feature also
 # compiles the standalone dependencies (cpal, jack, midir, baseview) into the
 # library, so the plugin bundles are made without it.
-standalone = ["nice-plug/standalone"]
+standalone = ["nice-plug/standalone", "srmidi/ports"]
 
 [dependencies]
 srdrums-core = { path = "../core" }
@@ -37,6 +37,9 @@ nice-plug-egui.workspace = true
 srui.workspace = true
 # The editor finds the parameters by key (03/D32-A).
 srparams.workspace = true
+# MIDI controllers of the standalone programs (03/D44-C).
+srmidi.workspace = true
+crossbeam-queue = "0.3"
 # Fonts for the editor text (nice-plug-egui does not enable them).
 egui.workspace = true
 

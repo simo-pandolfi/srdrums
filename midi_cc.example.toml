@@ -1,0 +1,60 @@
+# DIY 1978 Drums - example of a map of the MIDI controllers.
+#
+# Copy it to
+#   %APPDATA%\DIY 1978 Drums\midi_cc.toml
+# and change it for your controller. Without that file no controller moves a
+# parameter. It works in the programs without a DAW, srdrums-app and
+# srdrums-tui, and is read when they start; in a DAW use the DAW's own
+# assignments. Errors go to the log (NICE_LOG) and the file is ignored.
+#
+# Rules:
+# - cc: 0 to 127;
+# - channel: 1 to 16; without it, any channel;
+# - param: the id of the parameter, as in the layout files;
+# - device: the name of the MIDI input, as in the log; without it, any device.
+#   With --midi-input it does not count: only that input is open;
+# - two bindings cannot have the same device, channel and cc;
+# - a knob moves its parameter only after reaching the value it has, so that the
+#   sound does not jump.
+#
+# These are the 8 knobs of an Akai LPD8 mk2 with CC 70 to 77 on channel 1.
+
+[[cc]]
+channel = 1
+cc = 70
+param = "pe78tonal[1].level"    # BD
+
+[[cc]]
+channel = 1
+cc = 71
+param = "pe78tonal[2].level"    # CL
+
+[[cc]]
+channel = 1
+cc = 72
+param = "pe78tonal[3].level"    # LB
+
+[[cc]]
+channel = 1
+cc = 73
+param = "pe78tonal[4].level"    # CD
+
+[[cc]]
+channel = 1
+cc = 74
+param = "pe78tonal[5].level"    # HB
+
+[[cc]]
+channel = 1
+cc = 75
+param = "pe78noise.level"
+
+[[cc]]
+channel = 1
+cc = 76
+param = "seq.tempo"
+
+[[cc]]
+channel = 1
+cc = 77
+param = "master.level"

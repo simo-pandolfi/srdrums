@@ -13,6 +13,7 @@
 
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use egui::{Margin, RichText, UiBuilder};
 use nice_plug::context::gui::GuiContext;
@@ -34,6 +35,7 @@ use srui::ui::WidgetDimension;
 use srui::ui::layout::Layout;
 use srui::ui::view::View;
 
+use crate::controllers::{Controllers, MAP_FILE, MidiQueues};
 use crate::{Frontend, NAME};
 
 /// Editor window size (logical points).
@@ -47,6 +49,9 @@ const THEME_SWITCH_WIDTH: f32 = 120.0;
 
 /// Room left under the slots (logical points).
 const BOTTOM_MARGIN: f32 = 6.0;
+
+/// Time between two looks at the MIDI controllers.
+const CONTROLLERS_FRAME: Duration = Duration::from_millis(16);
 
 /// The window of the plugin and of `srdrums-app`.
 pub struct Gui {
@@ -65,12 +70,12 @@ impl Default for Gui {
 impl Frontend for Gui {
     type Editor = EguiEditor<DrumsEditor>;
 
-    fn editor(&mut self, params: Arc<DrumsParams>) -> Option<Self::Editor> {
+    fn editor(&mut self, params: Arc<DrumsParams>, midi: MidiQueues) -> Option<Self::Editor> {
         create_egui_editor(
             self.window.clone(),
             RepaintNotifier::new(),
             EguiNiceSettings::default(),
-            DrumsEditor::new(params)?,
+            DrumsEditor::new(params, midi)?,
         )
     }
 }
@@ -92,6 +97,11 @@ pub struct DrumsEditor {
     table: NiceParamTable,
     /// The view of the layout, empty until a window opens.
     view: View,
+    /// To and from the MIDI and audio threads.
+    midi: MidiQueues,
+    /// The MIDI inputs and controllers: in the standalone, while a window is
+    /// open.
+    controllers: Option<Controllers>,
     /// Given when the window opens, dropped when it closes.
     gui: Option<GuiContext>,
     /// The theme chosen with the switch: dark when the plugin is created, not
@@ -105,7 +115,7 @@ pub struct DrumsEditor {
 impl DrumsEditor {
     /// `None` if the ids of `params` are not a valid table (impossible with
     /// `#[derive(SrParams)]`; `tests/params.rs` checks them).
-    fn new(params: Arc<DrumsParams>) -> Option<Self> {
+    fn new(params: Arc<DrumsParams>, midi: MidiQueues) -> Option<Self> {
         let table = match NiceParamTable::new(params) {
             Ok(table) => table,
             Err(e) => {
@@ -116,18 +126,25 @@ impl DrumsEditor {
         Some(Self {
             table,
             view: View::default(),
+            midi,
+            controllers: None,
             gui: None,
             theme: Theme::dark(),
             applied: false,
         })
     }
 
-    /// A window opens: reads the layout, with the user's `file` if there is
-    /// one. Hidden parameters (`seq.tempo`) are shown in the standalone only
-    /// (02/D20-A).
-    fn open(&mut self, gui: GuiContext, file: Option<&Path>) {
+    /// A window opens: reads the layout, with the one of the user's `folder` if
+    /// there is one. Hidden parameters (`seq.tempo`) are shown, and the MIDI
+    /// controllers work, in the standalone only (02/D20-A, 03/D44-C).
+    fn open(&mut self, gui: GuiContext, folder: Option<&Path>) {
         let standalone = gui.plugin_api() == PluginApi::Standalone;
-        self.view = load_view(&self.table, file, standalone);
+        let file = |name| folder.map(|d| d.join(name));
+        self.view = load_view(&self.table, file(LAYOUT_FILE).as_deref(), standalone);
+        self.controllers = standalone.then(|| {
+            let map = file(MAP_FILE);
+            Controllers::open(self.midi.clone(), &self.table, map.as_deref())
+        });
         self.gui = Some(gui);
         self.applied = false;
     }
@@ -150,6 +167,13 @@ impl DrumsEditor {
             return;
         };
         let setter = gui.param_setter();
+        if let Some(controllers) = &mut self.controllers {
+            controllers.frame(&self.table.access(&setter));
+            // egui draws when the mouse moves: a knob must not wait for it.
+            if !controllers.is_empty() {
+                ui.ctx().request_repaint_after(CONTROLLERS_FRAME);
+            }
+        }
         ui.scope_builder(UiBuilder::new().max_rect(body), |ui| {
             let table = &self.table;
             render_view(
@@ -210,8 +234,11 @@ impl NiceEguiApp for DrumsEditor {
         nice_gui_ctx: GuiContext,
         _frame: &mut Frame,
     ) -> Result<(), nice_plug_egui::baseview::HandlerError> {
-        let file = crate::user_folder().map(|d| d.join(LAYOUT_FILE));
-        self.open(nice_gui_ctx, file.as_deref());
+        self.open(nice_gui_ctx, crate::user_folder().as_deref());
+        #[cfg(feature = "standalone")]
+        if let Some(controllers) = &mut self.controllers {
+            controllers.listen();
+        }
         Ok(())
     }
 
@@ -223,6 +250,7 @@ impl NiceEguiApp for DrumsEditor {
 
     fn editor_closed(&mut self) {
         self.gui = None;
+        self.controllers = None;
     }
 }
 
@@ -299,9 +327,10 @@ mod tests {
         fn set_state(&self, _: PluginState) {}
     }
 
-    fn editor(api: PluginApi, file: Option<&Path>) -> DrumsEditor {
-        let mut editor = DrumsEditor::new(Arc::new(DrumsParams::default())).unwrap();
-        editor.open(GuiContext::new(Arc::new(Host(api))), file);
+    fn editor(api: PluginApi, folder: Option<&Path>) -> DrumsEditor {
+        let mut editor =
+            DrumsEditor::new(Arc::new(DrumsParams::default()), MidiQueues::default()).unwrap();
+        editor.open(GuiContext::new(Arc::new(Host(api))), folder);
         editor
     }
 
@@ -370,12 +399,12 @@ mod tests {
              items = [{ type = \"Param\", param = \"seq.on\" }]\n",
         )
         .unwrap();
-        let mine = editor(PluginApi::Standalone, Some(&file));
+        let mine = editor(PluginApi::Standalone, Some(&dir));
         assert_eq!(mine.view.slots().next().unwrap().title, "Mine");
         assert_eq!(shown(&mine).len(), all_ids().len() - 3);
 
         std::fs::write(&file, "[[slots]\n").unwrap();
-        let wrong = editor(PluginApi::Standalone, Some(&file));
+        let wrong = editor(PluginApi::Standalone, Some(&dir));
         assert_eq!(shown(&wrong), all_ids());
 
         std::fs::remove_dir_all(&dir).unwrap();

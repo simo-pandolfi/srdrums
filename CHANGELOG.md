@@ -38,6 +38,10 @@ First version, in development: not released, the development tags are pre-releas
   Off/On switch for the sequencer, a light/dark switch (kept while the plugin is loaded, dark at start).
 - Editor layout in `plugin/layout.toml`, included in the program; partial override in
   `%APPDATA%\DIY 1978 Drums\layout.toml`, read when the window opens.
+- MIDI controllers in `srdrums-app` and `srdrums-tui`: the control changes of `%APPDATA%\DIY 1978 Drums\midi_cc.toml`
+  move the parameters, with soft takeover (`srmidi`). All the MIDI inputs are open together, unless `--midi-input`
+  chooses one. Nothing changes in a DAW. `tools/srutils.py add` for a new crate
+  of srutils.
 - `srdrums-tui`: the drum machine in a terminal, with the parameters, the audio and the MIDI of the standalone and the
   views of `srui::tui`. The plugin takes its user interface as a type (`Frontend`); window, ids and sound do not change.
 - `srui`: common egui UI crate (pre-study of the library shared with srsynth): Oklch themes, light and dark, derived

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Simone Pandolfi
 """Keep srdrums and srutils in step (plan 03, D18-A, D25-A).
 
-srdrums takes crates of the srutils repository on GitHub (srui, srparams).
+srdrums takes crates of the srutils repository on GitHub (srui, srparams, srmidi).
 While both are being changed, srdrums uses the local copy of srutils through
 the `[patch]` block at the end of `Cargo.toml`; when both work, srutils is
 committed and pushed, and srdrums points again to GitHub: to the commit (`rev`)
@@ -29,6 +29,11 @@ Commands (run from anywhere; srutils is looked for next to srdrums):
         (`cargo fetch`), checks `cargo tree -i` and runs srdrums' tests. On any
         failure after the edit, Cargo.toml and Cargo.lock are restored. Prints
         the git commands for the commit of srdrums; it does not commit or push.
+
+    python tools/srutils.py add CRATE
+        srdrums starts using another crate of srutils: adds it to
+        [workspace.dependencies], at the version of the others, and to the
+        [patch] block. Does nothing if it is already there.
 
 Options: --srutils PATH (default: the folder of the [patch] paths, else
 ../srutils), --no-fetch (do not contact GitHub; the remote checks are skipped).
@@ -302,6 +307,33 @@ def cmd_local(args):
     return 0
 
 
+def cmd_add(args):
+    m = manifest()
+    if args.crate in m.names:
+        print(f"{args.crate} is already in Cargo.toml.")
+        return 0
+    if not (m.srutils_dir(args.srutils) / args.crate / "Cargo.toml").exists():
+        raise Fail(f"srutils has no crate {args.crate}: is its patch applied?")
+    # After the last line of each group, with the same line ending. The [patch]
+    # block is at the end of the file: first that one, so the offsets stay valid.
+    offset, raw, line = m.lines[-1]
+    end = offset + len(raw)
+    eol = "\r\n" if "\r\n" in m.text else "\n"
+    path = line.group("path").rsplit("/", 1)[0] + "/" + args.crate
+    new = f'{line.group("c") or ""}{args.crate} = {{ path = "{path}" }}{eol}'
+    gap = "" if raw.endswith("\n") else eol
+    text = m.text[:end] + gap + new + m.text[end:]
+    dep = m.deps[-1]
+    new = f'{eol}{args.crate} = {{ git = "{m.url}", {m.kind} = "{m.value}" }}'
+    text = text[:dep.end()] + new + text[dep.end():]
+    Manifest(text)
+    write(CARGO_TOML, text)
+    print(f"{args.crate} added to Cargo.toml at {m.kind} = {m.value} and to the [patch] block.")
+    if not m.patch_active:
+        print("If that version of srutils does not have it yet: python tools/srutils.py local")
+    return 0
+
+
 def cmd_pin(args):
     m = manifest()
     repo = m.srutils_dir(args.srutils)
@@ -383,12 +415,14 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="checks, changes nothing")
     sub.add_parser("local", help="use the local srutils")
+    a = sub.add_parser("add", help="use another crate of srutils")
+    a.add_argument("crate", help="name of the crate, e.g. srmidi")
     p = sub.add_parser("pin", help="point srdrums to srutils on GitHub")
     p.add_argument("--tag", help="annotated tag of a milestone, e.g. v0.1.0-dev.2")
     p.add_argument("--no-test", action="store_true", help="skip the cargo tests")
     args = parser.parse_args()
     try:
-        return {"status": cmd_status, "local": cmd_local, "pin": cmd_pin}[args.command](args)
+        return {"status": cmd_status, "local": cmd_local, "add": cmd_add, "pin": cmd_pin}[args.command](args)
     except Fail as e:
         print(f"\nSTOP: {e}")
         return 1

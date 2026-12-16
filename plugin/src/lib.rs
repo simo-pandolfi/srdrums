@@ -17,6 +17,7 @@
 //! to the executable in `default()` or `editor()`; state shared with a GUI is
 //! initialised here, not only in the standalone `main`.
 
+pub mod controllers;
 pub mod editor;
 
 use std::io::ErrorKind;
@@ -31,6 +32,7 @@ use srdrums_core::rhythms::Library;
 use srdrums_core::sequencer::{BlockInput, Sequencer};
 use srdrums_core::triggers::GateGenerator;
 
+use controllers::MidiQueues;
 use editor::Gui;
 
 /// Name shown to the user.
@@ -46,8 +48,10 @@ pub trait Frontend: Default + Send + 'static {
     type Editor: Editor;
 
     /// Called once, when the plugin is created: no file access relative to the
-    /// executable, nothing that can panic.
-    fn editor(&mut self, params: Arc<DrumsParams>) -> Option<Self::Editor>;
+    /// executable, nothing that can panic. In the standalone programs the editor
+    /// also opens the MIDI inputs, with the notes to `midi`, and applies the
+    /// control changes ([`Controllers`](controllers::Controllers)).
+    fn editor(&mut self, params: Arc<DrumsParams>, midi: MidiQueues) -> Option<Self::Editor>;
 }
 
 /// The plugin.
@@ -65,6 +69,8 @@ pub struct Drums<F = Gui> {
     /// Set in `activate()`: the standalone has no transport of its own
     /// (02/D20-A).
     standalone: bool,
+    /// From and to the MIDI of the standalone programs.
+    midi: MidiQueues,
     frontend: F,
 }
 
@@ -84,8 +90,17 @@ impl<F: Frontend> Default for Drums<F> {
             rhythm_names,
             sequencer: Sequencer::new(),
             standalone: false,
+            midi: MidiQueues::default(),
             frontend: F::default(),
         }
+    }
+}
+
+/// A note, from a DAW or from a MIDI input, hits the trigger line of its
+/// instrument.
+fn play(note: u8, map: &NoteMap, gates: &mut GateGenerator) {
+    if let Some(trigger) = map.trigger(note) {
+        gates.hit(trigger);
     }
 }
 
@@ -111,7 +126,9 @@ impl<F: Frontend> Plugin for Drums<F> {
         },
     ];
 
-    // Note-ons hit the trigger lines; note-offs and velocity are ignored.
+    // Note-ons hit the trigger lines; note-offs and velocity are ignored. The
+    // standalone wrapper gives the control changes too, whatever is written here
+    // (nice-plug 0.4.2); in a DAW they are the DAW's.
     const MIDI_INPUT: MidiConfig = MidiConfig::Basic;
 
     type Editor = F::Editor;
@@ -123,7 +140,7 @@ impl<F: Frontend> Plugin for Drums<F> {
     }
 
     fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
-        self.frontend.editor(self.params.clone())
+        self.frontend.editor(self.params.clone(), self.midi.clone())
     }
 
     fn activate(
@@ -183,6 +200,13 @@ impl<F: Frontend> Plugin for Drums<F> {
             tempo,
             fs,
         });
+        // The notes of our own inputs, as nice-plug's standalone wrapper does with
+        // its one: at the start of the block.
+        if self.standalone {
+            for note in self.midi.notes() {
+                play(note, &self.note_map, &mut self.gates);
+            }
+        }
         let mut next_event = context.next_event();
         for (sample, mut frame) in buffer.iter_samples().enumerate() {
             while let Some(event) = next_event {
@@ -191,9 +215,12 @@ impl<F: Frontend> Plugin for Drums<F> {
                 }
                 // A wildcard key (any key, nice-plug 0.4) hits nothing.
                 if let NoteEvent::NoteOn { key, .. } = event
-                    && let Some(trigger) = key.number().and_then(|n| self.note_map.trigger(n))
+                    && let Some(note) = key.number()
                 {
-                    self.gates.hit(trigger);
+                    play(note, &self.note_map, &mut self.gates);
+                }
+                if self.standalone {
+                    self.midi.send_cc(&event);
                 }
                 next_event = context.next_event();
             }

@@ -14,12 +14,14 @@ use nice_plug::editor::{EditorHandle, HostMethods, ParentWindowHandle, SpawnedEd
 use nice_plug::prelude::*;
 use ratatui::crossterm::event::{self, Event, KeyEventKind};
 use srdrums::Frontend;
+use srdrums::controllers::MidiQueues;
 use srdrums_core::params::DrumsParams;
 
 use crate::app::App;
 
-/// Longest wait for a key: the screen follows the parameters moved by MIDI.
-const FRAME: Duration = Duration::from_millis(50);
+/// Longest wait for a key: at every frame the MIDI controllers move the
+/// parameters.
+const FRAME: Duration = Duration::from_millis(16);
 
 /// The frontend of `srdrums-tui`.
 #[derive(Default)]
@@ -28,13 +30,14 @@ pub struct Terminal;
 impl Frontend for Terminal {
     type Editor = TerminalEditor;
 
-    fn editor(&mut self, params: Arc<DrumsParams>) -> Option<Self::Editor> {
-        Some(TerminalEditor { params })
+    fn editor(&mut self, params: Arc<DrumsParams>, midi: MidiQueues) -> Option<Self::Editor> {
+        Some(TerminalEditor { params, midi })
     }
 }
 
 pub struct TerminalEditor {
     params: Arc<DrumsParams>,
+    midi: MidiQueues,
 }
 
 impl Editor for TerminalEditor {
@@ -48,8 +51,9 @@ impl Editor for TerminalEditor {
         gui: GuiContext,
         _host: Option<HostMethods>,
     ) -> Result<SpawnedEditor<Handle>, Box<dyn std::error::Error>> {
-        let file = srdrums::user_folder().map(|d| d.join("layout_tui.toml"));
-        let app = App::new(self.params.clone(), file.as_deref())?;
+        let folder = srdrums::user_folder();
+        let mut app = App::new(self.params.clone(), self.midi.clone(), folder.as_deref())?;
+        app.listen();
         Ok(SpawnedEditor {
             handle: Handle,
             window: Session { app, gui },
@@ -113,6 +117,7 @@ impl EditorHandle for Handle {
 fn run(mut session: Session, terminal: &mut ratatui::DefaultTerminal) -> io::Result<()> {
     let setter = session.gui.param_setter();
     loop {
+        session.app.controllers(&setter);
         terminal.draw(|frame| session.app.draw(frame.area(), frame.buffer_mut()))?;
         if !event::poll(FRAME)? {
             continue;

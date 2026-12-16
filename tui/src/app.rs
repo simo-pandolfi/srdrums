@@ -11,6 +11,7 @@ use nice_plug::prelude::*;
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
+use srdrums::controllers::{Controllers, MAP_FILE, MidiQueues};
 use srdrums_core::params::{DrumsParams, EMPTY_SLOT};
 use srparams::nice::NiceParamTable;
 use srparams::{ParamReader, ParamRef, ParamWriter};
@@ -23,6 +24,9 @@ use srui::ui::view::View;
 
 /// The layout included in the program.
 const LAYOUT: &str = include_str!("../layout.toml");
+
+/// Name of the user's layout file, in the user's folder.
+const LAYOUT_FILE: &str = "layout_tui.toml";
 
 /// Last line of the screen.
 const HELP: &str =
@@ -37,15 +41,23 @@ pub struct App {
     view: View,
     focus: Focus,
     named: Vec<ParamRef>,
+    controllers: Controllers,
     style: TuiStyle,
 }
 
 impl App {
-    /// Reads the layout, with the user's `file` if there is one: what is wrong
-    /// there is logged and ignored.
-    pub fn new(params: Arc<DrumsParams>, file: Option<&Path>) -> Result<Self, String> {
+    /// Reads the layout and the map of the MIDI controllers, with the files of
+    /// the user's `folder` if there are any: what is wrong there is logged and
+    /// ignored.
+    pub fn new(
+        params: Arc<DrumsParams>,
+        midi: MidiQueues,
+        folder: Option<&Path>,
+    ) -> Result<Self, String> {
+        let file = |name| folder.map(|d| d.join(name));
         let table = NiceParamTable::new(params).map_err(|e| format!("{e:?}"))?;
-        let (layout, error) = Layout::load(LAYOUT, file).map_err(|e| e.to_string())?;
+        let (layout, error) =
+            Layout::load(LAYOUT, file(LAYOUT_FILE).as_deref()).map_err(|e| e.to_string())?;
         if let Some(e) = error {
             nice_warn!("layout: user file ignored: {e}");
         }
@@ -58,6 +70,7 @@ impl App {
         let named = NAMED_VALUES.iter().filter_map(|id| table.get_id(id));
         Ok(Self {
             named: named.collect(),
+            controllers: Controllers::open(midi, &table, file(MAP_FILE).as_deref()),
             focus: Focus::new(&view),
             view,
             table,
@@ -81,6 +94,16 @@ impl App {
         };
         let (view, table, focus) = (&self.view, &self.table, &self.focus);
         render_view(buf, middle, view, table, focus, &self.style, &mut ());
+    }
+
+    /// Opens the MIDI inputs.
+    pub fn listen(&mut self) {
+        self.controllers.listen();
+    }
+
+    /// Applies the control changes arrived since the last frame.
+    pub fn controllers(&mut self, setter: &ParamSetter) {
+        self.controllers.frame(&self.table.access(setter));
     }
 
     /// A key; `true` to leave.
@@ -178,7 +201,7 @@ mod tests {
     fn app() -> App {
         let library = Library::built_in().unwrap();
         let params = Arc::new(DrumsParams::new(Arc::new(RhythmNames::of(&library))));
-        App::new(params, None).unwrap()
+        App::new(params, MidiQueues::default(), None).unwrap()
     }
 
     fn screen(app: &App, width: u16, height: u16) -> String {

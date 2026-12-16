@@ -60,6 +60,17 @@ The built-in map is General MIDI percussion (`core/note_map.toml`). To change it
 instruments to change in `%APPDATA%\DIY 1978 Drums\note_map.toml`: see `note_map.example.toml`. The file is read
 when the plugin or the standalone is activated; errors go to the log (`NICE_LOG`) and the built-in map is used.
 
+## MIDI inputs and controllers
+
+In a DAW, assign the knobs of a controller to the parameters with the DAW. In the programs without one, `srdrums-app`
+and `srdrums-tui`, write the map from the control changes to the parameters in
+`%APPDATA%\DIY 1978 Drums\midi_cc.toml`: see `midi_cc.example.toml`, made for the 8 knobs of an Akai LPD8 mk2. A knob
+moves its parameter only after reaching its value. The file is read when the program starts; errors go to the log.
+
+These programs open all the MIDI inputs connected when they start, so that a keyboard and a controller work together;
+their names are in the log, for `device` in the map. On Windows an input taken by another program, such as a DAW, is
+usually not available: it is logged and left out. With `--midi-input "NAME"` only that input is open, by nice-plug.
+
 ## Rhythms
 
 Built-in groups in `core/rhythms/` (M252AA, Classic, Hard, Test), generated from the rhythm files of rs1978drums by
@@ -105,7 +116,7 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 ## Build
 
 rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and
-themes, and `srparams`, the parameter id convention) are private repositories: Cargo fetches them with the git
+themes, `srparams`, the parameter id convention, and `srmidi`, the MIDI controllers) are private repositories: Cargo fetches them with the git
 command line (`.cargo/config.toml`).
 
 ### Working on srutils together with the plugin
@@ -117,6 +128,7 @@ folder next to this one:
 ```
 python tools/srutils.py status          checks, changes nothing
 python tools/srutils.py local           use ../srutils (the [patch] block of Cargo.toml)
+python tools/srutils.py add CRATE       use another crate of srutils
 python tools/srutils.py pin             srutils committed and pushed -> rev of its HEAD, tests
 python tools/srutils.py pin --tag v0.1.0-dev.N    the same at a milestone (annotated tag, pushed)
 ```
