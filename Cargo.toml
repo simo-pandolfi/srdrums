@@ -33,14 +33,14 @@ toml = "1.2"
 # srui: editor widgets and themes; it pins the same versions of nice-plug,
 # nice-plug-egui and egui as this workspace (its API uses their types).
 # srparams: parameter keys and their id convention (03/D27-C).
-srui = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
-srparams = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
-srmidi = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.2" }
+srui = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.3" }
+srparams = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.3" }
+srmidi = { git = "https://github.com/simo-pandolfi/srutils.git", tag = "v0.1.0-dev.3" }
 
 # Development against a local copy of srutils (03/D18-A): `python
 # tools/srutils.py local` activates this block, `pin` comments it out again.
 # Never commit while it is active.
-[patch."https://github.com/simo-pandolfi/srutils.git"]
-srui = { path = "../srutils/srui" }
-srparams = { path = "../srutils/srparams" }
-srmidi = { path = "../srutils/srmidi" }
+# [patch."https://github.com/simo-pandolfi/srutils.git"]
+# srui = { path = "../srutils/srui" }
+# srparams = { path = "../srutils/srparams" }
+# srmidi = { path = "../srutils/srmidi" }
