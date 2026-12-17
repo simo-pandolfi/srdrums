@@ -355,7 +355,9 @@ fn load_library() -> Library {
 }
 
 impl ClapPlugin for Drums {
-    const CLAP_ID: &'static str = "org.simone-pandolfi.rs1978drums";
+    // Never change it after the first release: hosts find the plugin in saved
+    // projects by this ID (03/D46).
+    const CLAP_ID: &'static str = "org.simone-pandolfi.srdrums";
     const CLAP_DESCRIPTION: Option<&'static str> =
         Some("The Practical Electronics 1978 drum machine, simulated with wave digital filters");
     const CLAP_MANUAL_URL: Option<&'static str> = None;
