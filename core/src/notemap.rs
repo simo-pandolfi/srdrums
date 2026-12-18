@@ -13,12 +13,12 @@
 
 use std::fmt;
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 
 /// The default map, built in.
 pub const DEFAULT_TOML: &str = include_str!("../note_map.toml");
 
-/// Machine of rs1978drums 0.1.0 (Practical Electronics 1978).
+/// Machine of sr1978drums 0.1.0 (Practical Electronics 1978).
 pub const MACHINE_PE78: &str = "pe78";
 
 /// Instruments of `pe78`: stable names (map files) and trigger lines.

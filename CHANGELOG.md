@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 ## Unreleased
 
 First version, in development: not released, the development tags are pre-release tags. The *Practical Electronics*
-(January 1978) drum machine of rs1978drums `v0.1.0` as a CLAP/VST3 plugin and a standalone application.
+(January 1978) drum machine of sr1978drums `v0.1.0` as a CLAP/VST3 plugin and a standalone application.
 
 ### Changed
 
@@ -51,7 +51,7 @@ First version, in development: not released, the development tags are pre-releas
 - MIDI notes: General MIDI percussion map, fixed 20 ms gates at the note's sample; partial override in
   `%APPDATA%\DIY 1978 Drums\note_map.toml`.
 - Sequencer locked to the DAW's position and tempo, a new rhythm taking over at the end of the cycle. Built-in rhythm
-  groups M252AA, Classic, Hard and Test (TOML); overrides and new rhythms in `%APPDATA%\DIY 1978 Drums\rhythms\`.
+  groups Vintage, Classic, Hard and Test (TOML); overrides and new rhythms in `%APPDATA%\DIY 1978 Drums\rhythms\`.
 - Examples `bench` (cost of the audio path) and `render` (rhythm to WAV without a host); test that the audio path
   does not allocate.
 

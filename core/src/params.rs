@@ -5,7 +5,7 @@
 //! every container.
 //!
 //! * Levels (02/D7-A, 02/D8): automatable, in dB relative to the mix of
-//!   rs1978drums `examples/sequencer` (0 dB on a stem is its py78drums `GAIN`,
+//!   sr1978drums `examples/sequencer` (0 dB on a stem is its py78drums `GAIN`,
 //!   0 dB on the master is `MASTER_GAIN`); from [`LEVEL_MIN_DB`] (muted) to
 //!   [`LEVEL_MAX_DB`]; logarithmic smoothing, applied per sample.
 //! * Sequencer (02/D18-A, 02/D20-A): `seq.on` and the `seq.group` and
@@ -23,7 +23,7 @@
 //! with several instances, `i` from 1. The modules are the circuits of the
 //! drum machine, `pe78tonal[1..=5]` (BD, CL, LB, CD, HB: instance `i` is at
 //! position `i - 1`, the discriminant of its
-//! [`TonalVoice`](rs1978drums::machine::TonalVoice)) and `pe78noise`, plus
+//! [`TonalVoice`](sr1978drums::machine::TonalVoice)) and `pe78noise`, plus
 //! `seq` and `master`. A field renamed here changes an id: `tests/params.rs` keeps the
 //! list.
 
@@ -40,7 +40,7 @@ use crate::rhythms::{Library, MAX_GROUPS, MAX_RHYTHMS};
 pub const LEVEL_SMOOTHING_MS: f32 = 20.0;
 
 /// Tempo of the standalone sequencer: range and default (BPM), the default
-/// of rs1978drums `examples/sequencer`.
+/// of sr1978drums `examples/sequencer`.
 pub const TEMPO_MIN: f32 = 40.0;
 pub const TEMPO_MAX: f32 = 240.0;
 pub const TEMPO_DEFAULT: f32 = 100.0;
@@ -130,7 +130,7 @@ fn parse_slot(text: &str, names: &[&str], max: usize) -> Option<i32> {
 }
 
 /// Names of the tonal voices, in
-/// [`TonalVoice`](rs1978drums::machine::TonalVoice) order: parameter names shown
+/// [`TonalVoice`](sr1978drums::machine::TonalVoice) order: parameter names shown
 /// by the host, and the groups of `pe78tonal` (`tests/params.rs` checks that
 /// they match).
 pub const TONAL_NAMES: [&str; 5] = ["BD", "CL", "LB", "CD", "HB"];
@@ -175,7 +175,7 @@ pub struct DrumsParams {
     #[srparams(group = "Master")]
     pub master: Master,
     /// Instance `i` at position `i - 1`, the discriminant of its
-    /// [`TonalVoice`](rs1978drums::machine::TonalVoice).
+    /// [`TonalVoice`](sr1978drums::machine::TonalVoice).
     #[srparams(groups = ["BD", "CL", "LB", "CD", "HB"])]
     pub pe78tonal: [Pe78Tonal; 5],
     #[srparams(group = "Noise")]

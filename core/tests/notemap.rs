@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 use srdrums_core::notemap::{NoteMap, PE78_INSTRUMENTS};
 
 /// The General MIDI map of 02/D13-A.

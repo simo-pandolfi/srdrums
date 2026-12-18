@@ -5,11 +5,11 @@
 //! note hits which line is in [`crate::notemap`]. No nice-plug here.
 //!
 //! A hit turns its line's gate on for [`GATE_S`] (20 ms), like the M253 pulse
-//! and rs1978drums `examples/sequencer` (`HIT_S`), whatever the note length:
+//! and sr1978drums `examples/sequencer` (`HIT_S`), whatever the note length:
 //! note-offs and velocity are ignored (the circuit has no dynamics). A hit on
 //! a line whose gate is still on restarts the 20 ms.
 
-use rs1978drums::machine::{Gates, Trigger};
+use sr1978drums::machine::{Gates, Trigger};
 
 /// Gate length (s).
 pub const GATE_S: f64 = 0.020;

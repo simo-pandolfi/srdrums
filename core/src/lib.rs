@@ -7,7 +7,7 @@
 //! * [`params`]: the single definition of the parameters (02/D3bis-A). Every
 //!   container holds one `Arc` of it and writes it through its own
 //!   `GuiContext`; the engine reads it.
-//! * [`engine`]: drives [`rs1978drums::machine::Machine`] and mixes it.
+//! * [`engine`]: drives [`sr1978drums::machine::Machine`] and mixes it.
 //! * [`notemap`]: MIDI note map, built-in defaults and optional override.
 //! * [`rhythms`]: rhythm groups, built in and from override files.
 //! * [`sequencer`]: plays a rhythm on the DAW's transport or on its own.

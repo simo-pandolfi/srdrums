@@ -7,7 +7,7 @@
 # with an error is skipped as a whole, the others still apply.
 #
 # Rules (02/D17-A):
-# - a group with the name of a built-in group (M252AA, Classic, Hard, Test)
+# - a group with the name of a built-in group (Vintage, Classic, Hard, Test)
 #   changes only what you write; another name makes a new group, after the
 #   built-in ones;
 # - in an existing rhythm, each instrument line you write replaces that line;
@@ -18,7 +18,7 @@
 # - projects save the position of a rhythm in its group: add new rhythms at
 #   the end, never in the middle.
 
-group = "M252AA"
+group = "Vintage"
 machine = "pe78"
 
 # Bossa Nova without maracas, and a busier claves line.

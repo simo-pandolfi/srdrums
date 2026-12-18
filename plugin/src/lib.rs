@@ -387,7 +387,7 @@ nice_export_vst3!(Drums);
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rs1978drums::machine::Trigger;
+    use sr1978drums::machine::Trigger;
 
     /// The override is read from the user folder; a missing or invalid file
     /// gives the built-in map. One test, because it sets the environment of

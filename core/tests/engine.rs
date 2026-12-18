@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Simone Pandolfi
 
 //! Engine without a host: rest, sample rate, mix against the sequencer of
-//! rs1978drums, levels, trimmers.
+//! sr1978drums, levels, trimmers.
 
-use rs1978drums::machine::{Gates, Machine, STEM_NOISE, TonalVoice, Trigger};
+use sr1978drums::machine::{Gates, Machine, STEM_NOISE, TonalVoice, Trigger};
 use srdrums_core::engine::{
     Engine, LEVEL_MIN_DB, Levels, MASTER_GAIN, NO_GATES, STEM_GAINS, TrimmerPositions,
 };
@@ -21,7 +21,7 @@ fn gates(j: usize) -> Gates {
     g
 }
 
-/// rs1978drums `examples/sequencer` (v0.1.0): `mix(&m, &Gains::default()) *
+/// sr1978drums `examples/sequencer` (v0.1.0): `mix(&m, &Gains::default()) *
 /// MASTER_GAIN`, without the clamp, with the noise gain of the plugin (3.0,
 /// 02/D21-A; 1.2 in the sequencer). Written out again here, independently
 /// of the engine.

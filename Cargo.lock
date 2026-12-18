@@ -3066,19 +3066,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rs1978drums"
-version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/rs1978drums.git?tag=v0.1.0#985854f3f932663acac685cb5e9759d5ffca8e9f"
-dependencies = [
- "rswdf",
-]
-
-[[package]]
-name = "rswdf"
-version = "0.1.2"
-source = "git+https://github.com/simo-pandolfi/rswdf.git?tag=v0.1.2#3d71396e9daaa81ee86532fa2450566cf952eed9"
-
-[[package]]
 name = "rtrb"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3360,6 +3347,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sr1978drums"
+version = "0.1.0"
+source = "git+https://github.com/simo-pandolfi/sr1978drums.git?tag=v0.1.0#ec46aa57d084f277909cf24d6c66296837015f93"
+dependencies = [
+ "srwdf",
+]
+
+[[package]]
 name = "srdrums"
 version = "0.1.0"
 dependencies = [
@@ -3368,7 +3363,7 @@ dependencies = [
  "nice-assert-no-alloc",
  "nice-plug",
  "nice-plug-egui",
- "rs1978drums",
+ "sr1978drums",
  "srdrums-core",
  "srmidi",
  "srparams",
@@ -3380,7 +3375,7 @@ name = "srdrums-core"
 version = "0.1.0"
 dependencies = [
  "nice-plug",
- "rs1978drums",
+ "sr1978drums",
  "srparams",
  "toml",
 ]
@@ -3440,6 +3435,11 @@ dependencies = [
  "srparams",
  "toml",
 ]
+
+[[package]]
+name = "srwdf"
+version = "0.1.0"
+source = "git+https://github.com/simo-pandolfi/srwdf.git?tag=v0.1.0#ec08f7b5a77d77a24de37c4dd35755ac4855e0fe"
 
 [[package]]
 name = "stacker"

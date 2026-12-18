@@ -3,7 +3,7 @@
 
 //! Rhythm library: built-in groups, overrides (02/D17-A).
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 use srdrums_core::rhythms::{Library, MAX_GROUPS, MAX_RHYTHMS};
 
 fn line(lib: &Library, g: usize, r: usize, t: Trigger) -> String {
@@ -31,7 +31,7 @@ fn built_in_groups() {
         .collect();
     assert_eq!(
         names,
-        [("M252AA", 15), ("Classic", 10), ("Hard", 7), ("Test", 8)]
+        [("Vintage", 15), ("Classic", 10), ("Hard", 7), ("Test", 8)]
     );
     assert!(lib.groups.iter().all(|g| g.machine == "pe78"));
     for g in &lib.groups {
@@ -44,10 +44,10 @@ fn built_in_groups() {
             );
         }
     }
-    let m252 = &lib.groups[0];
-    assert_eq!(m252.rhythms[0].name, "Waltz");
-    assert_eq!(m252.rhythms[14].name, "Bossa Nova");
-    // Bossa Nova as in rs1978drums examples/patterns/m252aa.json.
+    let vintage = &lib.groups[0];
+    assert_eq!(vintage.rhythms[0].name, "Waltz");
+    assert_eq!(vintage.rhythms[14].name, "Bossa Nova");
+    // Bossa Nova as written in core/rhythms/vintage.toml.
     assert_eq!(
         line(&lib, 0, 14, Trigger::Bd),
         "x.....x.x.....x.x.....x.x.....x."
@@ -80,7 +80,7 @@ fn no_overrides_is_the_built_in_library() {
 #[test]
 fn an_override_line_replaces_one_instrument_of_one_rhythm() {
     let over = r#"
-group = "M252AA"
+group = "Vintage"
 machine = "pe78"
 
 [[rhythm]]
@@ -134,15 +134,15 @@ cl = "x...x...x...x..."
 
 #[test]
 fn a_file_with_an_error_is_rejected_and_the_others_apply() {
-    let good = "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nsd = \"\"\n";
+    let good = "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nsd = \"\"\n";
     let bad = [
-        "group = \"M252AA\"\n", // no machine
-        "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nbd = \"x\"\n", // length
-        "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nsteps = 32\n", // steps change
-        "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"New\"\nbd = \"x...\"\n", // no steps
-        "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nzz = \"\"\n", // instrument
-        "group = \"M252AA\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nbd = \"o\"\n", // character
-        "group = \"M252AA\"\nmachine = \"pe78\"\nbpm = 120\n", // unknown key
+        "group = \"Vintage\"\n", // no machine
+        "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nbd = \"x\"\n", // length
+        "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nsteps = 32\n", // steps change
+        "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"New\"\nbd = \"x...\"\n", // no steps
+        "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nzz = \"\"\n", // instrument
+        "group = \"Vintage\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"Waltz\"\nbd = \"o\"\n", // character
+        "group = \"Vintage\"\nmachine = \"pe78\"\nbpm = 120\n", // unknown key
         "group = \"X\"\nmachine = \"pe78\"\n[[rhythm]]\nname = \"A\"\nsteps = 4\n[[rhythm]]\nname = \"A\"\nsteps = 4\n",
         "not toml",
     ];

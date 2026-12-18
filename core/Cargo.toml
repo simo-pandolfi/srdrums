@@ -1,6 +1,6 @@
 [package]
 name = "srdrums-core"
-description = "Container-independent part of DIY 1978 Drums: parameters and the engine that drives rs1978drums"
+description = "Container-independent part of DIY 1978 Drums: parameters and the engine that drives sr1978drums"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
-rs1978drums.workspace = true
+sr1978drums.workspace = true
 # Params only: no plugin format, no window, no audio device (02/D3bis-A).
 nice-plug.workspace = true
 # Note map files (02/D14).

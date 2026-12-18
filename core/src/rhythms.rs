@@ -7,7 +7,7 @@
 //! A file holds one group:
 //!
 //! ```toml
-//! group = "M252AA"
+//! group = "Vintage"
 //! machine = "pe78"
 //!
 //! [[rhythm]]
@@ -30,7 +30,7 @@
 
 use std::fmt;
 
-use rs1978drums::machine::Gates;
+use sr1978drums::machine::Gates;
 
 use crate::notemap::{MACHINE_PE78, PE78_INSTRUMENTS};
 
@@ -41,7 +41,7 @@ pub const MAX_RHYTHMS: usize = 64;
 
 /// Built-in groups, in the order shown to the user: file name and text.
 pub const BUILT_IN: [(&str, &str); 4] = [
-    ("m252aa.toml", include_str!("../rhythms/m252aa.toml")),
+    ("vintage.toml", include_str!("../rhythms/vintage.toml")),
     ("classic.toml", include_str!("../rhythms/classic.toml")),
     ("hard.toml", include_str!("../rhythms/hard.toml")),
     ("test.toml", include_str!("../rhythms/test.toml")),

@@ -1,7 +1,7 @@
 # DIY 1978 Drums (srdrums)
 
 The drum machine published in *Practical Electronics*, January 1978, as a CLAP/VST3 plugin and a standalone
-application, built with nice-plug on the [rs1978drums](https://github.com/simo-pandolfi/rs1978drums) library.
+application, built with nice-plug on the [sr1978drums](https://github.com/simo-pandolfi/sr1978drums) library.
 
 Versions: `CHANGELOG.md`. 18 parameters, saved in the DAW project, in an editor with two slots and a light/dark
 switch:
@@ -73,11 +73,12 @@ usually not available: it is logged and left out. With `--midi-input "NAME"` onl
 
 ## Rhythms
 
-Built-in groups in `core/rhythms/` (M252AA, Classic, Hard, Test), generated from the rhythm files of rs1978drums by
-`tools/json_to_rhythms.py`. In a DAW the sequencer plays when the transport plays and the *Sequencer* switch is on,
-at the DAW's tempo, aligned with its position; in the standalone the switch starts and stops it at its own tempo.
-A new rhythm takes over at the end of the cycle being played. To change or add rhythms without recompiling, put
-override files in `%APPDATA%\DIY 1978 Drums\rhythms\`: see `rhythms.example.toml`.
+Built-in groups in `core/rhythms/`: Vintage, standard rhythm patterns of the home-organ repertoire of the 1970s
+(waltz, tango, bossa nova, …) written as step sequences; Classic, Hard and Test, generated from the rhythm file of
+sr1978drums by `tools/json_to_rhythms.py`. In a DAW the sequencer plays when the transport plays and the *Sequencer*
+switch is on, at the DAW's tempo, aligned with its position; in the standalone the switch starts and stops it at its
+own tempo. A new rhythm takes over at the end of the cycle being played. To change or add rhythms without recompiling,
+put override files in `%APPDATA%\DIY 1978 Drums\rhythms\`: see `rhythms.example.toml`.
 
 ## Verification
 
@@ -85,7 +86,7 @@ override files in `%APPDATA%\DIY 1978 Drums\rhythms\`: see `rhythms.example.toml
 cargo test --workspace
 cargo run --release -p srdrums-core --example bench
 cargo run --release -p srdrums-core --example render -- --list
-cargo run --release -p srdrums-core --example render -- --group M252AA --rhythm "Bossa Nova" --out bossa.wav
+cargo run --release -p srdrums-core --example render -- --group Vintage --rhythm "Bossa Nova" --out bossa.wav
 ```
 
 `bench` measures the audio path (engine, sequencer, gates) with the busiest built-in rhythm; `render` writes a
@@ -108,14 +109,14 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 
 | Crate | Contents |
 |---|---|
-| `core` (`srdrums-core`) | Parameters (`Params`, the single definition) and the engine that drives `rs1978drums::machine::Machine`. Depends on `nice-plug` without default features. |
+| `core` (`srdrums-core`) | Parameters (`Params`, the single definition) and the engine that drives `sr1978drums::machine::Machine`. Depends on `nice-plug` without default features. |
 | `plugin` (`srdrums`) | The nice-plug container: `Plugin`, CLAP and VST3 export, standalone binary `srdrums-app`. |
 | `tui` (`srdrums-tui`) | The same plugin in a terminal, with audio and MIDI of nice-plug's standalone wrapper. |
 | `xtask` | `cargo xtask bundle` (nice-plug-xtask). |
 
 ## Build
 
-rs1978drums, rswdf and [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and
+sr1978drums, srwdf and [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and
 themes, `srparams`, the parameter id convention, and `srmidi`, the MIDI controllers) are private repositories: Cargo fetches them with the git
 command line (`.cargo/config.toml`).
 

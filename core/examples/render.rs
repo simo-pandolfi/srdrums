@@ -9,7 +9,7 @@
 //!     cargo run --release -p srdrums-core --example render -- [options]
 //!
 //! Options (defaults in brackets):
-//!   --group NAME|N       rhythm group [M252AA]
+//!   --group NAME|N       rhythm group [Vintage]
 //!   --rhythm NAME|N      rhythm in the group [Bossa Nova]
 //!   --tempo BPM          [100]
 //!   --cycles N           cycles of the rhythm [4]
@@ -178,7 +178,7 @@ fn find<'a>(key: &str, names: impl Iterator<Item = &'a str>) -> Option<usize> {
 
 fn parse(args: Vec<String>) -> Result<Options, String> {
     let mut o = Options {
-        group: "M252AA".into(),
+        group: "Vintage".into(),
         rhythm: "Bossa Nova".into(),
         tempo: 100.0,
         cycles: 4,

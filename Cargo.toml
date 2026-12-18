@@ -16,9 +16,8 @@ authors = ["Simone Pandolfi"]
 repository = "https://github.com/simo-pandolfi/srdrums"
 
 [workspace.dependencies]
-# The drum machine library, at an annotated tag (02/D1-A). Private repository:
-# see .cargo/config.toml.
-rs1978drums = { git = "https://github.com/simo-pandolfi/rs1978drums.git", tag = "v0.1.0" }
+# The drum machine library, at an annotated tag (02/D1-A).
+sr1978drums = { git = "https://github.com/simo-pandolfi/sr1978drums.git", tag = "v0.1.0" }
 # nice-plug pinned (02/D2-A; 0.2.3 → 0.4.2 on 2026-12-05, 02/D22). Without
 # default features: the core crate needs only Params, the plugin crate adds
 # editor, vst3 (and standalone) itself (02/D3bis-A, 02/D3-A).

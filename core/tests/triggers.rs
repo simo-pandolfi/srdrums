@@ -3,7 +3,7 @@
 
 //! Gates without a host (02/D13-A).
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 use srdrums_core::triggers::GateGenerator;
 
 #[test]

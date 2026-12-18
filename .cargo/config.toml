@@ -1,5 +1,5 @@
-# rs1978drums, rswdf and srutils are private GitHub repositories: Cargo fetches
-# them with the git command line, so that the credentials of git (Git Credential Manager
+# srutils is a private GitHub repository: Cargo fetches it with the git
+# command line, so that the credentials of git (Git Credential Manager
 # on Windows) are used.
 [net]
 git-fetch-with-cli = true

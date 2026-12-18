@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use nice_plug::context::gui::{GuiContext, GuiContextInner};
 use nice_plug::prelude::*;
-use rs1978drums::machine::TonalVoice;
+use sr1978drums::machine::TonalVoice;
 use srdrums_core::engine::{Levels, TrimmerPositions};
 use srdrums_core::params::{DrumsParams, Pe78Tonal, TONAL_NAMES};
 use srparams::convention::check_ids;
@@ -137,7 +137,7 @@ fn group_and_rhythm_show_names() {
     let params = DrumsParams::default();
     assert!(!params.seq.on.value());
     assert_eq!(params.seq.tempo.value(), 100.0);
-    assert_eq!(params.seq.group.to_string(), "M252AA");
+    assert_eq!(params.seq.group.to_string(), "Vintage");
     assert_eq!(params.seq.rhythm.to_string(), "Waltz");
     assert_eq!(
         params

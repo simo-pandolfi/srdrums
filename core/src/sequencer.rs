@@ -13,7 +13,7 @@
 //! sequencer starts, and the step where a new rhythm takes over, which
 //! happens at the end of a cycle of the rhythm being played.
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 
 use crate::rhythms::Library;
 use crate::triggers::GateGenerator;

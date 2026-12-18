@@ -3,13 +3,13 @@
 
 //! The engine: drives the drum machine and mixes its stems. No nice-plug here.
 //!
-//! The mix is the one of rs1978drums `examples/sequencer` (v0.1.0, `engine.rs`:
+//! The mix is the one of sr1978drums `examples/sequencer` (v0.1.0, `engine.rs`:
 //! `mix`, `Gains::default`, `MASTER_GAIN`), kept in the plugin (02/D9) and
 //! extended with the user levels: with every level at 1 (0 dB) the output is
 //! the sequencer output without its `clamp` (no output stage, 02/D10), except
 //! for the gain of the noise section (3.0 instead of 1.2, 02/D21-A).
 
-use rs1978drums::machine::{Gates, Machine, STEM_NOISE, TonalVoice, Trimmers};
+use sr1978drums::machine::{Gates, Machine, STEM_NOISE, TonalVoice, Trimmers};
 
 /// Gates all off.
 pub const NO_GATES: Gates = [false; 9];
@@ -19,12 +19,12 @@ pub const NO_GATES: Gates = [false; 9];
 pub const VR4_POT: f64 = 470e3;
 
 /// Mix gains of the stems at 0 dB, in [`Machine::stems`] order (bd, cl, lb,
-/// cd, hb, noise): py78drums `GAIN` (rs1978drums `examples/sequencer`
+/// cd, hb, noise): py78drums `GAIN` (sr1978drums `examples/sequencer`
 /// `Gains::default`) for the tonal voices; the noise section at 3.0 instead
 /// of 1.2, balanced by ear (02/D21-A, 2026-12-05).
 pub const STEM_GAINS: [f64; 6] = [1.0, 1.0, 1.0, 1.0, 1.0, 3.0];
 
-/// Bus-to-output factor at master 0 dB: rs1978drums `examples/sequencer`
+/// Bus-to-output factor at master 0 dB: sr1978drums `examples/sequencer`
 /// `MASTER_GAIN` (01/D42-A).
 pub const MASTER_GAIN: f64 = 2.8;
 
@@ -69,7 +69,7 @@ pub struct TrimmerPositions {
 }
 
 impl Default for TrimmerPositions {
-    /// The py78drums trimmer values (rs1978drums `Trimmers::default`) as
+    /// The py78drums trimmer values (sr1978drums `Trimmers::default`) as
     /// positions.
     fn default() -> Self {
         let t = Trimmers::default();
@@ -83,7 +83,7 @@ impl Default for TrimmerPositions {
 
 /// The drum machine and its mix.
 pub struct Engine {
-    /// Boxed: `Machine` is about 56 KB (sandbox, rs1978drums 0.1.0), so the
+    /// Boxed: `Machine` is about 56 KB (sandbox, sr1978drums 0.1.0), so the
     /// structs that hold the engine stay small when the container moves them.
     machine: Box<Machine>,
     /// Trimmer positions applied to the machine. They start at the default
@@ -175,7 +175,7 @@ fn gain(level: f32) -> f64 {
     }
 }
 
-/// Bus with the mix gains and the user levels: rs1978drums
+/// Bus with the mix gains and the user levels: sr1978drums
 /// `examples/sequencer` `mix` (stem × GAIN × bus load gain, summed in the
 /// order bd, cl, lb, cd, noise, hb), each term multiplied last by its user
 /// level (exact when the level is 1).

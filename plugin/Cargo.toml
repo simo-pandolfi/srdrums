@@ -44,7 +44,7 @@ crossbeam-queue = "0.3"
 egui.workspace = true
 
 [dev-dependencies]
-rs1978drums.workspace = true
+sr1978drums.workspace = true
 # The allocation guard of nice-plug's `assert_process_allocs`; `warn_debug`
 # counts violations instead of aborting (tests/no_alloc.rs).
 nice-assert-no-alloc = { version = "=1.0.0", features = ["warn_debug"] }

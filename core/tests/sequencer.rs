@@ -3,7 +3,7 @@
 
 //! Sequencer without a host (02/D16-A, 02/D19-A, 02/D20-A).
 
-use rs1978drums::machine::Trigger;
+use sr1978drums::machine::Trigger;
 use srdrums_core::rhythms::Library;
 use srdrums_core::sequencer::{BlockInput, Sequencer};
 use srdrums_core::triggers::GateGenerator;
@@ -87,7 +87,7 @@ fn standalone_plays_from_step_0_at_its_tempo() {
 
 #[test]
 fn with_integer_steps_the_timing_is_the_one_of_examples_sequencer() {
-    // rs1978drums examples/sequencer: step = int(60 / bpm / 4 * fs) samples,
+    // sr1978drums examples/sequencer: step = int(60 / bpm / 4 * fs) samples,
     // hit on the first sample of each step. At 120 BPM and 48 kHz the step
     // is an integer, so the two sequencers hit on the same samples.
     assert_eq!((60.0_f64 / 120.0 / 4.0 * FS) as usize, STEP);
