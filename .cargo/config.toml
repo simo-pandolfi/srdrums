@@ -1,9 +1,3 @@
-# srutils is a private GitHub repository: Cargo fetches it with the git
-# command line, so that the credentials of git (Git Credential Manager
-# on Windows) are used.
-[net]
-git-fetch-with-cli = true
-
 # `cargo xtask bundle <package> [--release]` (nice-plug-xtask).
 [alias]
 xtask = "run --package xtask --release --"
