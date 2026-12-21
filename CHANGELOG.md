@@ -10,6 +10,8 @@ First version, in development: not released, the development tags are pre-releas
 
 ### Changed
 
+- `THIRD-PARTY-LICENSES.md`: the licenses of the crates in the programs and the notices of srwdf, written by
+  `tools/licenses.py` with cargo-about (`about.toml`), to go with the binaries.
 - Levels at the minimum show `Off` (it was `-inf dB`): the voice is muted. `Off` and `-inf` are both accepted as
   text.
 - At most 16 rhythm groups of 32 rhythms each (it was 32 of 64): the range of the `Group` and `Rhythm` parameters.

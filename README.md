@@ -162,6 +162,13 @@ standalone dependencies are compiled into the plugin library too.
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
 
-The programs contain srwdf, through sr1978drums, which derives from works under the MIT and BSD 3-Clause licenses:
-their notices, in the [ATTRIBUTION.md](https://github.com/simo-pandolfi/srwdf/blob/v0.1.0/ATTRIBUTION.md) of srwdf,
-must accompany the binaries, together with the licenses of the other dependencies.
+The programs contain srwdf, through sr1978drums, which derives from works under the MIT and BSD 3-Clause licenses,
+and about 200 other crates. Their licenses and the notices of srwdf's
+[ATTRIBUTION.md](https://github.com/simo-pandolfi/srwdf/blob/v0.1.0/ATTRIBUTION.md) are in
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md), which must accompany the binaries. Before a release, write it
+again from `Cargo.lock` with [cargo-about](https://github.com/EmbarkStudios/cargo-about) (`about.toml`):
+
+```
+cargo install cargo-about --locked --features cli
+python tools/licenses.py
+```
