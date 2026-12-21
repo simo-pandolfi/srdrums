@@ -94,6 +94,7 @@ fn run() -> Result<(), String> {
     let mut engine = Engine::new(o.fs);
     engine.set_trimmers(&o.trims);
     let mut gates = GateGenerator::new(o.fs);
+    gates.set_tempo(o.tempo);
     let mut seq = Sequencer::new();
     let stop = ((rhythm.steps.len() * o.cycles) as f64 * sixteenth * o.fs) as usize;
     let mut samples = Vec::with_capacity(n);

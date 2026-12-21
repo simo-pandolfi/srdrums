@@ -27,7 +27,9 @@ fn run(
     let mut hits = Vec::new();
     for i in 0..n {
         if i % BLOCK == 0 {
-            seq.begin_block(&input(i));
+            let block = input(i);
+            gates.set_tempo(block.tempo);
+            seq.begin_block(&block);
         }
         seq.tick(lib, &mut gates);
         let g = gates.tick();

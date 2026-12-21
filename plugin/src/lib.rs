@@ -192,6 +192,8 @@ impl<F: Frontend> Plugin for Drums<F> {
                 transport.tempo.unwrap_or(f64::from(p.seq.tempo.value())),
             )
         };
+        // The gates last half a 16th note at this tempo.
+        self.gates.set_tempo(tempo);
         self.sequencer.begin_block(&BlockInput {
             run: p.seq.on.value() && host_playing,
             group: p.seq.group.value().max(0) as usize,

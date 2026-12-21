@@ -238,7 +238,7 @@ mod tests {
             "HB",
             "Source",
             "Snare",
-            "0.364",
+            "0.155",
             "0.9",
         ] {
             assert!(screen.contains(text), "{text}\n{screen}");

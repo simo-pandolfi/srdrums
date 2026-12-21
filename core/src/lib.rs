@@ -11,7 +11,7 @@
 //! * [`notemap`]: MIDI note map, built-in defaults and optional override.
 //! * [`rhythms`]: rhythm groups, built in and from override files.
 //! * [`sequencer`]: plays a rhythm on the DAW's transport or on its own.
-//! * [`triggers`]: fixed-length gates.
+//! * [`triggers`]: gates of half a 16th note.
 //!
 //! `engine`, `notemap`, `rhythms`, `sequencer` and `triggers` do not use
 //! nice-plug, so that they can be tested and reused on their own.

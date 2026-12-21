@@ -6,10 +6,12 @@ All notable changes to this project are documented in this file. The format foll
 ## Unreleased
 
 First version, in development: not released, the development tags are pre-release tags. The *Practical Electronics*
-(January 1978) drum machine of sr1978drums `v0.1.0` as a CLAP/VST3 plugin and a standalone application.
+(January 1978) drum machine of sr1978drums `v0.1.1` as a CLAP/VST3 plugin and a standalone application.
 
 ### Changed
 
+- sr1978drums `v0.1.1` (it was `v0.1.0`): default VR9, `Snare bal`, at 34 kΩ / 220 kΩ (it was 80 kΩ / 220 kΩ); projects
+  saved with the default keep their value.
 - `srui` moved to its own repository, srutils, without changes; imported at the tag `v0.1.0-dev.1`.
 - Parameter ids in the convention of srutils' `srparams`: `module.name`, `module[i].name` with `i` from 1; the
   modules are the circuits (`pe78tonal[1..=5]` for BD, CL, LB, CD, HB, `pe78noise`), `seq` and `master`. Projects
@@ -48,8 +50,10 @@ First version, in development: not released, the development tags are pre-releas
   views of `srui::tui`. The plugin takes its user interface as a type (`Frontend`); window, ids and sound do not change.
 - `srui`: common egui UI crate (pre-study of the library shared with srsynth): Oklch themes, light and dark, derived
   from one accent hue; horizontal slider and two-state switch for any parameter, adapted from srsynth.
-- MIDI notes: General MIDI percussion map, fixed 20 ms gates at the note's sample; partial override in
+- MIDI notes: General MIDI percussion map, gates at the note's sample; partial override in
   `%APPDATA%\DIY 1978 Drums\note_map.toml`.
+- Gates of half a 16th note at the current tempo, from the sequencer and from MIDI notes, as the M252/M253 outputs
+  (SGS-ATES Technical Note 131, fig. 13); they were 20 ms. Longer maracas and cymbals, the more the slower the tempo.
 - Sequencer locked to the DAW's position and tempo, a new rhythm taking over at the end of the cycle. Built-in rhythm
   groups Vintage, Classic, Hard and Test (TOML); overrides and new rhythms in `%APPDATA%\DIY 1978 Drums\rhythms\`.
 - Examples `bench` (cost of the audio path) and `render` (rhythm to WAV without a host); test that the audio path

@@ -88,6 +88,7 @@ fn run(lib: &Library, g: usize, r: usize, fs: f64, block: usize) -> Stats {
     let mut engine = Engine::new(fs);
     engine.set_trimmers(&TrimmerPositions::default());
     let mut gates = GateGenerator::new(fs);
+    gates.set_tempo(TEMPO);
     let mut seq = Sequencer::new();
     let blocks = (SECONDS * fs) as usize / block;
     let warm_up = (fs as usize).div_ceil(block);

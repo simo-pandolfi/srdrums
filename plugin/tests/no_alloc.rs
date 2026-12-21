@@ -48,12 +48,15 @@ fn the_audio_path_does_not_allocate() {
             let r = second % lib.groups[g].rhythms.len();
             trims.vr4[0] = 0.25 + 0.01 * (second % 10) as f32;
             engine.set_trimmers(&trims);
+            // The tempo changes every second: the gates follow it.
+            let tempo = 100.0 + 10.0 * (second % 5) as f64;
+            gates.set_tempo(tempo);
             seq.begin_block(&BlockInput {
                 run: true,
                 group: g,
                 rhythm: r,
                 pos_beats: Some((i % (4 * fs as usize)) as f64 * per_sample),
-                tempo: 120.0,
+                tempo,
                 fs,
             });
             let levels = Levels {

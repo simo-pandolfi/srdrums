@@ -177,7 +177,7 @@ fn defaults() {
     let t = TrimmerPositions::default();
     assert!((t.vr4[0] - 148e3 / 470e3).abs() < 1e-6, "{}", t.vr4[0]);
     assert!((t.vr8 - 0.9).abs() < 1e-6, "{}", t.vr8);
-    assert!((t.vr9 - 80.0 / 220.0).abs() < 1e-6, "{}", t.vr9);
+    assert!((t.vr9 - 34.0 / 220.0).abs() < 1e-6, "{}", t.vr9);
     for p in [
         &params.master.level,
         &params.pe78tonal[0].level,

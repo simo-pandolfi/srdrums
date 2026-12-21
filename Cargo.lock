@@ -3348,8 +3348,8 @@ dependencies = [
 
 [[package]]
 name = "sr1978drums"
-version = "0.1.0"
-source = "git+https://github.com/simo-pandolfi/sr1978drums.git?tag=v0.1.0#ec46aa57d084f277909cf24d6c66296837015f93"
+version = "0.1.1"
+source = "git+https://github.com/simo-pandolfi/sr1978drums.git?tag=v0.1.1#93ba371b7311d0af04145f19bafd3cb816aadce4"
 dependencies = [
  "srwdf",
 ]

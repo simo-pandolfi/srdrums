@@ -12,7 +12,8 @@ use srdrums_core::engine::{
 const FS: f64 = 48_000.0;
 
 /// Gates of a test rhythm: every voice hit in turn, one every 2400 samples,
-/// gate on for 20 ms (960 samples at 48 kHz), as the sequencer does.
+/// gate on for 960 samples (20 ms at 48 kHz, the gates of sr1978drums
+/// `examples/sequencer`, against which the mix is compared).
 fn gates(j: usize) -> Gates {
     let mut g = NO_GATES;
     if j % 2400 < 960 {
