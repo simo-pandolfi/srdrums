@@ -1,7 +1,19 @@
 # DIY 1978 Drums (srdrums)
 
-The drum machine published in *Practical Electronics*, January 1978, as a CLAP/VST3 plugin and a standalone
-application, built with nice-plug on the [sr1978drums](https://github.com/simo-pandolfi/sr1978drums) library.
+The drum machine published in *Practical Electronics*, January 1978, as a CLAP/VST3 plugin and two standalone
+programs, one with a window and one for the terminal.
+
+The sound is not sampled: it comes from a simulation of the circuit, component by component, with wave digital
+filters (WDF). This repository is the instrument around it, built with nice-plug: parameters, editor, sequencer,
+MIDI. The rest is in three libraries:
+
+- [sr1978drums](https://github.com/simo-pandolfi/sr1978drums): the circuit of the drum machine, the nine voices and
+  the output; the Rust port of the Python model [py78drums](https://github.com/simo-pandolfi/py78drums);
+- [srwdf](https://github.com/simo-pandolfi/srwdf): the WDF library, a Rust port of
+  [pywdf](https://github.com/gusanthon/pywdf) by Gustav Anthon, itself based on
+  [chowdsp_wdf](https://github.com/Chowdhury-DSP/chowdsp_wdf) by Jatin Chowdhury;
+- [srutils](https://github.com/simo-pandolfi/srutils): the editor widgets and views, the parameter keys and the MIDI
+  controllers, shared with other projects.
 
 Versions: `CHANGELOG.md`. 18 parameters, saved in the DAW project, in an editor with two slots and a light/dark
 switch:
