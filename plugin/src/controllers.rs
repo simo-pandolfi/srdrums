@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! MIDI in the standalone programs (03/D44-C): all the inputs of the computer
 //! at once, and the control changes that move the parameters written in the

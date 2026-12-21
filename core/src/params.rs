@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Parameters of DIY 1978 Drums (02/D3bis-A): the single definition, shared by
 //! every container.

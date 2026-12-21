@@ -3,6 +3,7 @@ name = "srdrums-core"
 description = "Container-independent part of DIY 1978 Drums: parameters and the engine that drives sr1978drums"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 authors.workspace = true

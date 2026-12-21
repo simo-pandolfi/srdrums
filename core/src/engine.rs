@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The engine: drives the drum machine and mixes its stems. No nice-plug here.
 //!

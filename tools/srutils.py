@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # srdrums - DIY 1978 Drums
 # Copyright (c) 2026 Simone Pandolfi
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Keep srdrums and srutils in step (plan 03, D18-A, D25-A).
 
 srdrums takes crates of the srutils repository on GitHub (srui, srparams, srmidi).

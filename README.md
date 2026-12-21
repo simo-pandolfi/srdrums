@@ -103,7 +103,8 @@ pluginval --strictness-level 10 --validate-in-process --validate "target\bundled
 ```
 
 Built on nice-plug 0.4.2, nice-plug-egui 0.6.0, egui 0.37.0, palette 0.7.7, Rust 1.95 (`rust-toolchain.toml`).
-Both validators pass (clap-validator: 36 passed, 0 failed).
+Both validators pass: on Windows clap-validator gives 35 passed, 0 failed, 9 skipped; pluginval succeeds at
+strictness level 10.
 
 ## Workspace
 
@@ -116,9 +117,10 @@ Both validators pass (clap-validator: 36 passed, 0 failed).
 
 ## Build
 
-sr1978drums, srwdf and [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and
-themes, `srparams`, the parameter id convention, and `srmidi`, the MIDI controllers) are private repositories: Cargo fetches them with the git
-command line (`.cargo/config.toml`).
+Cargo fetches the dependencies from crates.io and from three public repositories on GitHub:
+[sr1978drums](https://github.com/simo-pandolfi/sr1978drums), with [srwdf](https://github.com/simo-pandolfi/srwdf), and
+[srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and themes, `srparams`, the
+parameter id convention, and `srmidi`, the MIDI controllers).
 
 ### Working on srutils together with the plugin
 
@@ -155,3 +157,11 @@ The bundles are in `target\bundled` (`DIY 1978 Drums.vst3`, `DIY 1978 Drums.clap
 `target\release\srdrums-app.exe`; with WASAPI start it with the device period, for example
 `srdrums-app --period-size 480` (10 ms at 48 kHz). Make the bundles without the `standalone` feature: with it, the
 standalone dependencies are compiled into the plugin library too.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+The programs contain srwdf, through sr1978drums, which derives from works under the MIT and BSD 3-Clause licenses:
+their notices, in the [ATTRIBUTION.md](https://github.com/simo-pandolfi/srwdf/blob/v0.1.0/ATTRIBUTION.md) of srwdf,
+must accompany the binaries, together with the licenses of the other dependencies.

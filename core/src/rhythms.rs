@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Rhythm library (02/D17-A): groups of rhythms, built in and from the user's
 //! override files.

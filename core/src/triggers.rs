@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! From hits to gates: the gate of each trigger line. Which note hits which
 //! line is in [`crate::notemap`]. No nice-plug here.

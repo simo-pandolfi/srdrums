@@ -1,6 +1,7 @@
 # srdrums - DIY 1978 Drums, the PE 1978 drum machine as a plugin
 # Copyright (c) 2026 Simone Pandolfi
-# License not decided yet (02/D1): the repository is private.
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
 
 [workspace]
 resolver = "3"
@@ -14,6 +15,7 @@ rust-version = "1.95"
 publish = false
 authors = ["Simone Pandolfi"]
 repository = "https://github.com/simo-pandolfi/srdrums"
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 # The drum machine library, at an annotated tag (02/D1-A).
@@ -26,7 +28,7 @@ nice-plug-egui = { version = "=0.6.0", default-features = false, features = ["op
 egui = { version = "=0.37.0", features = ["default_fonts"] }
 nice-plug-xtask = "=0.1.1"
 toml = "1.2"
-# Crates of srutils (private repository: see .cargo/config.toml), all at the
+# Crates of srutils (https://github.com/simo-pandolfi/srutils), all at the
 # same version: a commit (rev) between milestones, an annotated tag at a
 # milestone (03/D17-A, D25-A). tools/srutils.py keeps them in step.
 # srui: editor widgets and themes; it pins the same versions of nice-plug,

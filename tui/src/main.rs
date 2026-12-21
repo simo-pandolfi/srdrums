@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! DIY 1978 Drums in a terminal: the plugin, with audio and MIDI of nice-plug's
 //! standalone wrapper, and a terminal in place of the window (03/D8, D11).

@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The rhythm sequencer (02/D16-A, 02/D19-A, 02/D20-A). No nice-plug here.
 //!

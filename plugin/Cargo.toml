@@ -3,6 +3,7 @@ name = "srdrums"
 description = "DIY 1978 Drums: the PE 1978 drum machine as a VST3/CLAP plugin and a standalone application"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 authors.workspace = true

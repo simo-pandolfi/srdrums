@@ -3,6 +3,7 @@ name = "srdrums-tui"
 description = "DIY 1978 Drums in a terminal"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 authors.workspace = true

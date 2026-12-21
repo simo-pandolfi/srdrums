@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # srdrums - DIY 1978 Drums
 # Copyright (c) 2026 Simone Pandolfi
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Convert the rhythm files of sr1978drums (examples/patterns/*.json, written
 by py78drums py_wrapper/tools/convert_patterns.py) into the rhythm groups of
 the plugin (core/rhythms/*.toml, 02/D17-A).

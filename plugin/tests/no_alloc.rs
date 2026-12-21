@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The audio path does not allocate (02, step 7): engine, sequencer and
 //! gates, sample by sample as in `process()`, with rhythm changes, a loop of

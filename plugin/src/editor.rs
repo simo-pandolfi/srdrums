@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The editor: a title bar with the light/dark switch and, below, the view of
 //! srui described by a layout (03/D4-B, D5-A): the slots are arranged by

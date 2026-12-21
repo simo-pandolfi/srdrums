@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Offline render of a rhythm to a WAV file, without a host (02, step 7): the
 //! same engine, sequencer and gates as the plugin, so that a change (a

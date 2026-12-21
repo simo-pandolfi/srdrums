@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! The part of DIY 1978 Drums that does not depend on the container (plugin,
 //! standalone, a future TUI, tests): the parameters and the engine.

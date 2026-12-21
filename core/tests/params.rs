@@ -1,5 +1,7 @@
 // srdrums - DIY 1978 Drums
 // Copyright (c) 2026 Simone Pandolfi
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Parameters without a host: stable ids in the convention of srparams,
 //! defaults, flags, formatting, and values written through a `GuiContext` of

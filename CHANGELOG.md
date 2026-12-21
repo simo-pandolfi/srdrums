@@ -10,6 +10,8 @@ First version, in development: not released, the development tags are pre-releas
 
 ### Changed
 
+- License: MIT OR Apache-2.0, as sr1978drums, srwdf and srutils (`LICENSE-MIT`, `LICENSE-APACHE`, `license` in
+  `Cargo.toml`, SPDX line in the source files). README: the dependencies are public repositories.
 - sr1978drums `v0.1.1` (it was `v0.1.0`): default VR9, `Snare bal`, at 34 kΩ / 220 kΩ (it was 80 kΩ / 220 kΩ); projects
   saved with the default keep their value.
 - `srui` moved to its own repository, srutils, without changes; imported at the tag `v0.1.0-dev.1`.
