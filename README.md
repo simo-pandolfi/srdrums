@@ -145,6 +145,16 @@ Cargo fetches the dependencies from crates.io and from three public repositories
 [srutils](https://github.com/simo-pandolfi/srutils) (crates `srui`, the editor widgets and themes, `srparams`, the
 parameter id convention, and `srmidi`, the MIDI controllers).
 
+### Release
+
+```
+python tools/release.py
+```
+
+It checks that everything is committed, runs the tests, checks `THIRD-PARTY-LICENSES.md` (`tools/licenses.py`), makes
+the bundles and the two programs and writes `target\release-archive\DIY-1978-Drums-VERSION-windows-x64.zip`. Then tag
+the commit (`git tag -a vVERSION`) and attach the archive to the GitHub release.
+
 ### Working on srutils together with the plugin
 
 The crates of srutils come from GitHub, all at the same version: from a commit (`rev`) between milestones, from an
@@ -180,6 +190,14 @@ The bundles are in `target\bundled` (`DIY 1978 Drums.vst3`, `DIY 1978 Drums.clap
 `target\release\srdrums-app.exe`; with WASAPI start it with the device period, for example
 `srdrums-app --period-size 480` (10 ms at 48 kHz). Make the bundles without the `standalone` feature: with it, the
 standalone dependencies are compiled into the plugin library too.
+
+## AI assistance
+
+This project was developed with the help of Claude (Anthropic), an AI
+assistant. The author directed the design choices; correctness relies on the
+tests (including the host gestures of the editor and the audio path without
+allocations), on clap-validator and pluginval, and on the checks in Cakewalk,
+REAPER and the standalone programs listed in `CHANGELOG.md`.
 
 ## License
 
