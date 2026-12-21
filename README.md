@@ -34,6 +34,29 @@ items = [
 ]
 ```
 
+## Standalone programs
+
+`srdrums-app` opens the editor in a window, `srdrums-tui` in the terminal (next section). Start them from cmd.exe; no
+option is needed:
+
+```
+srdrums-app
+srdrums-app --help                       all the options (the same for srdrums-tui)
+srdrums-app --output-device ""           lists the audio outputs
+srdrums-app --output-device "NAME"       another output
+srdrums-app --midi-input ""              lists the MIDI inputs
+srdrums-app --sample-rate 44100 --period-size 441
+```
+
+- **Audio**: the default output of Windows, at the sample rate and period of the device, read from it at the start (in
+  shared mode WASAPI accepts only those). The first line, `audio: ...`, says what was chosen; `--sample-rate` and
+  `--period-size` change it.
+- **MIDI**: all the inputs connected at the start, so the message of nice-plug about `--midi-input` can be ignored
+  (see *MIDI inputs and controllers*). The names of the inputs opened are in the log.
+- **Log**: `srdrums-app` writes it in the cmd.exe window, `srdrums-tui` in the file `srdrums-tui.log` of the temporary
+  folder; the variable `NICE_LOG` changes it.
+- **User files**: in `%APPDATA%\DIY 1978 Drums`, see the `*.example.toml` files.
+
 ## In a terminal
 
 ```

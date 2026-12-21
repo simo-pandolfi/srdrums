@@ -7,5 +7,7 @@
 //! `srdrums-app --help` lists the audio and MIDI options.
 
 fn main() {
-    nice_plug::prelude::nice_export_standalone::<srdrums::Drums>();
+    nice_plug::prelude::nice_export_standalone_with_args::<srdrums::Drums, _>(
+        srdrums::audio::args(),
+    );
 }

@@ -19,6 +19,8 @@
 //! to the executable in `default()` or `editor()`; state shared with a GUI is
 //! initialised here, not only in the standalone `main`.
 
+#[cfg(feature = "standalone")]
+pub mod audio;
 pub mod controllers;
 pub mod editor;
 

@@ -3358,6 +3358,7 @@ dependencies = [
 name = "srdrums"
 version = "0.1.0"
 dependencies = [
+ "cpal",
  "crossbeam-queue",
  "egui",
  "nice-assert-no-alloc",

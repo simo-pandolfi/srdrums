@@ -10,6 +10,9 @@ First version, in development: not released, the development tags are pre-releas
 
 ### Changed
 
+- `srdrums-app` and `srdrums-tui` take the sample rate and the period of the audio output device when
+  `--sample-rate` and `--period-size` are not written: a WASAPI device in shared mode accepts only its own, and with
+  nice-plug's defaults (48 kHz, 512 frames) the audio did not start. README: a section on the standalone programs.
 - `THIRD-PARTY-LICENSES.md`: the licenses of the crates in the programs and the notices of srwdf, written by
   `tools/licenses.py` with cargo-about (`about.toml`), to go with the binaries.
 - Levels at the minimum show `Off` (it was `-inf dB`): the voice is muted. `Off` and `-inf` are both accepted as

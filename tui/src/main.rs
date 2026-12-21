@@ -22,7 +22,9 @@ fn main() {
         // SAFETY: the program has no other thread yet.
         unsafe { std::env::set_var(LOG, file) };
     }
-    if !nice_plug::prelude::nice_export_standalone::<Drums<terminal::Terminal>>() {
+    if !nice_plug::prelude::nice_export_standalone_with_args::<Drums<terminal::Terminal>, _>(
+        srdrums::audio::args(),
+    ) {
         eprintln!("srdrums-tui stopped with an error: see the log (variable {LOG})");
         std::process::exit(1);
     }
