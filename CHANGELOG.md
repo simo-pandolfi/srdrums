@@ -10,6 +10,10 @@ First version, in development: not released, the development tags are pre-releas
 
 ### Changed
 
+- Levels at the minimum show `Off` (it was `-inf dB`): the voice is muted. `Off` and `-inf` are both accepted as
+  text.
+- At most 16 rhythm groups of 32 rhythms each (it was 32 of 64): the range of the `Group` and `Rhythm` parameters.
+  Automation of group and rhythm written with the earlier ranges points to other values.
 - License: MIT OR Apache-2.0, as sr1978drums, srwdf and srutils (`LICENSE-MIT`, `LICENSE-APACHE`, `license` in
   `Cargo.toml`, SPDX line in the source files). README: the dependencies are public repositories.
 - sr1978drums `v0.1.1` (it was `v0.1.0`): default VR9, `Snare bal`, at 34 kΩ / 220 kΩ (it was 80 kΩ / 220 kΩ); projects

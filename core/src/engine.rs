@@ -36,7 +36,7 @@ pub const LEVEL_MIN_DB: f32 = -60.0;
 pub const LEVEL_MAX_DB: f32 = 12.0;
 /// Linear level at or below which the output is muted: −59.95 dB, half a
 /// tenth of a dB above [`LEVEL_MIN_DB`], so that every level shown as
-/// `-60.0 dB` (one decimal) is muted and shown as `-inf dB`: the text of a
+/// `-60.0 dB` (one decimal) is muted and shown as `Off`: the text of a
 /// level reads back to the same text (clap-validator `param-conversions`).
 pub const MUTE_GAIN: f32 = 0.001_005_773;
 

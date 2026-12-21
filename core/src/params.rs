@@ -291,7 +291,10 @@ impl DrumsParams {
     }
 }
 
-/// A level: linear gain, shown and typed in dB, 0 dB by default.
+/// A level: linear gain, shown and typed in dB, 0 dB by default. At the
+/// minimum the voice is muted and the text is `Off` (03/D51-A); `Off` and
+/// `-inf` are read back as the minimum. The unit is part of the text, so that
+/// `Off` has none.
 fn level(name: &str) -> FloatParam {
     FloatParam::new(
         name,
@@ -303,18 +306,24 @@ fn level(name: &str) -> FloatParam {
         },
     )
     .with_smoother(SmoothingStyle::Logarithmic(LEVEL_SMOOTHING_MS))
-    .with_unit(" dB")
     .with_value_to_string(Arc::new(|g| {
         if g <= MUTE_GAIN {
-            String::from("-inf")
+            String::from("Off")
         } else {
             // Rounded first, + 0.0 turns -0.0 into 0.0: "-0.0" would not
             // read back to the same text.
             let db = (util::gain_to_db(g) * 10.0).round() / 10.0 + 0.0;
-            format!("{db:.1}")
+            format!("{db:.1} dB")
         }
     }))
-    .with_string_to_value(formatters::s2v_f32_gain_to_db())
+    .with_string_to_value(Arc::new(|s| {
+        let s = s.trim();
+        if s.eq_ignore_ascii_case("off") || s.eq_ignore_ascii_case("-inf") {
+            Some(0.0)
+        } else {
+            (formatters::s2v_f32_gain_to_db())(s)
+        }
+    }))
 }
 
 /// A trimmer: wiper position 0 to 1, not automatable, no smoothing.

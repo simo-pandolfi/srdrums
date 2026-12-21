@@ -169,14 +169,14 @@ fn unknown_machines_are_ignored_with_a_notice() {
 
 #[test]
 fn limits() {
-    assert_eq!((MAX_GROUPS, MAX_RHYTHMS), (32, 64));
+    assert_eq!((MAX_GROUPS, MAX_RHYTHMS), (16, 32));
     let mut text = String::from("group = \"Big\"\nmachine = \"pe78\"\n");
     for i in 0..=MAX_RHYTHMS {
         text.push_str(&format!("[[rhythm]]\nname = \"R{i}\"\nsteps = 1\n"));
     }
     let (lib, notices) = Library::with_overrides(&files(&[("big.toml", &text)])).unwrap();
     assert_eq!(lib.groups.len(), 4);
-    assert!(notices[0].contains("more than 64"), "{notices:?}");
+    assert!(notices[0].contains("more than 32"), "{notices:?}");
 }
 
 #[test]

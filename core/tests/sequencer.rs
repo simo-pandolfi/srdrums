@@ -166,14 +166,14 @@ fn an_empty_slot_keeps_the_rhythm_being_played() {
     let hits = run(&lib, 48 * STEP, |i| BlockInput {
         run: true,
         group: 0,
-        rhythm: if i < STEP { 0 } else { 63 },
+        rhythm: if i < STEP { 0 } else { 31 },
         pos_beats: None,
         tempo: 120.0,
         fs: FS,
     });
     assert_eq!(hits, expected(&lib, 0, 0, 0, 0, 48));
     // An empty slot from the start: nothing plays.
-    assert!(run(&lib, 4 * STEP, standalone(31, 0)).is_empty());
+    assert!(run(&lib, 4 * STEP, standalone(15, 0)).is_empty());
 }
 
 #[test]

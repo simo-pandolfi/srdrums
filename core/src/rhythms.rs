@@ -37,9 +37,9 @@ use sr1978drums::machine::Gates;
 use crate::notemap::{MACHINE_PE78, PE78_INSTRUMENTS};
 
 /// Most groups: the range of the `group` parameter (02/D18-A).
-pub const MAX_GROUPS: usize = 32;
+pub const MAX_GROUPS: usize = 16;
 /// Most rhythms in a group: the range of the `rhythm` parameter (02/D18-A).
-pub const MAX_RHYTHMS: usize = 64;
+pub const MAX_RHYTHMS: usize = 32;
 
 /// Built-in groups, in the order shown to the user: file name and text.
 pub const BUILT_IN: [(&str, &str); 4] = [

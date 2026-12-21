@@ -145,7 +145,7 @@ fn group_and_rhythm_show_names() {
         params
             .seq
             .group
-            .normalized_value_to_string(1.0 / 31.0, false),
+            .normalized_value_to_string(1.0 / 15.0, false),
         "Classic"
     );
     assert_eq!(params.seq.group.normalized_value_to_string(1.0, false), "—");
@@ -153,14 +153,14 @@ fn group_and_rhythm_show_names() {
         params
             .seq
             .rhythm
-            .normalized_value_to_string(14.0 / 63.0, false),
+            .normalized_value_to_string(14.0 / 31.0, false),
         "Bossa Nova"
     );
     assert_eq!(
         params
             .seq
             .rhythm
-            .normalized_value_to_string(15.0 / 63.0, false),
+            .normalized_value_to_string(15.0 / 31.0, false),
         "—"
     );
 
@@ -194,13 +194,16 @@ fn defaults() {
 fn level_text() {
     let params = DrumsParams::default();
     let p = &params.pe78tonal[0].level;
-    assert_eq!(p.normalized_value_to_string(0.0, true), "-inf dB");
+    assert_eq!(p.normalized_value_to_string(0.0, true), "Off");
+    assert_eq!(p.normalized_value_to_string(0.0, false), "Off");
     let top = p.normalized_value_to_string(1.0, true);
     assert_eq!(top, "12.0 dB");
     let n = p.string_to_normalized_value("-6").unwrap();
     let g = p.preview_plain(n);
     assert!((util::gain_to_db(g) + 6.0).abs() < 1e-3, "{g}");
     assert_eq!(p.string_to_normalized_value("-inf"), Some(0.0));
+    assert_eq!(p.string_to_normalized_value("Off"), Some(0.0));
+    assert_eq!(p.string_to_normalized_value("-6.0 dB"), Some(n));
 }
 
 /// Value → text → value → text gives the same text, for every parameter
