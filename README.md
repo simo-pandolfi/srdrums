@@ -3,6 +3,8 @@
 The drum machine published in *Practical Electronics*, January 1978, as a CLAP/VST3 plugin and two standalone
 programs, one with a window and one for the terminal.
 
+![The editor of DIY 1978 Drums: the sequencer with the rhythm Metal Gallop of the group Hard](docs/srdrums.png)
+
 The sound is not sampled: it comes from a simulation of the circuit, component by component, with wave digital
 filters (WDF). This repository is the instrument around it, built with nice-plug: parameters, editor, sequencer,
 MIDI. The rest is in three libraries:
