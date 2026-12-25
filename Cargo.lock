@@ -3348,15 +3348,15 @@ dependencies = [
 
 [[package]]
 name = "sr1978drums"
-version = "0.1.1"
-source = "git+https://github.com/simo-pandolfi/sr1978drums.git?tag=v0.1.1#93ba371b7311d0af04145f19bafd3cb816aadce4"
+version = "0.2.0"
+source = "git+https://github.com/simo-pandolfi/sr1978drums.git?tag=v0.2.0#eac67e638f0ad11cad18f463dc69cb32ebafa3ed"
 dependencies = [
  "srwdf",
 ]
 
 [[package]]
 name = "srdrums"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cpal",
  "crossbeam-queue",
@@ -3373,7 +3373,7 @@ dependencies = [
 
 [[package]]
 name = "srdrums-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nice-plug",
  "sr1978drums",
@@ -3383,7 +3383,7 @@ dependencies = [
 
 [[package]]
 name = "srdrums-tui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nice-plug",
  "ratatui",
@@ -4488,7 +4488,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nice-plug-xtask",
 ]

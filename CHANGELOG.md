@@ -3,6 +3,27 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-25
+
+The noise section sounds different: sr1978drums `v0.2.0` (it was `v0.1.1`). Parameters, their ids and the saved
+projects do not change.
+
+### Fixed
+
+- Click at the start of the cymbals after a snare roll, louder at fast tempos (for example Metal Gallop, group Hard).
+- Click when the long and the short cymbal start together. The long cymbal, the short cymbal and the maracas now start
+  2 ms apart when they fall on the same step or on the same sample.
+
+### Changed
+
+- With the same settings the cymbals and the maracas are about 6 dB louder against the snare; *VR9* changes the
+  balance.
+- The level of the noise source (*VR8*) has a wider range, and changes the cymbals and the maracas more than the snare.
+
+### Known limits
+
+- From MIDI, a long cymbal that starts a few milliseconds after a short one still clicks.
+
 ## [0.1.0] - 2026-12-21
 
 First release: the drum machine of *Practical Electronics*, January 1978, simulated by sr1978drums `v0.1.1` (wave
@@ -46,4 +67,5 @@ On Windows 10, with Rust 1.95:
   project state, automation, two instances, offline export at 44.1, 48 and 96 kHz, display scaling at 125 % and 150 %;
 - `srdrums-app` and `srdrums-tui` with an Akai LPD8 mk2 and a Yamaha P-115 together, WASAPI.
 
+[0.2.0]: https://github.com/simo-pandolfi/srdrums/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/simo-pandolfi/srdrums/releases/tag/v0.1.0
